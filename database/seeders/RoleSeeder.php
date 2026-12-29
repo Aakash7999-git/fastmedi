@@ -121,6 +121,26 @@ class RoleSeeder extends Seeder
                 'permissions' => [
                     'dashboard.view', 'pathology.view', 'pathology.create', 'pathology.edit',
                     'pathology.print', 'patients.view', 'notifications.view',
+                    'lab_catalogue.view', 'lab_orders.view', 'lab_samples.view', 'lab_samples.create', 'lab_samples.edit',
+                    'lab_results.view', 'lab_results.create', 'lab_results.edit', 'lab_inventory.view',
+                ],
+            ],
+            'pathologist' => [
+                'name' => 'Pathologist',
+                'description' => 'Authorized medical reviewer who approves and releases diagnostic reports.',
+                'permissions' => [
+                    'dashboard.view', 'pathology.view', 'pathology.approve', 'pathology.print', 'notifications.view',
+                    'lab_catalogue.view', 'lab_orders.view', 'lab_samples.view', 'lab_results.view', 'lab_results.edit',
+                    'lab_reports.view', 'lab_reports.approve', 'lab_reports.print', 'clinic_patients.view',
+                ],
+            ],
+            'phlebotomist' => [
+                'name' => 'Sample Collection Staff',
+                'description' => 'Home and lab sample collection staff with barcode tracking.',
+                'permissions' => [
+                    'dashboard.view', 'pathology.view', 'notifications.view',
+                    'lab_orders.view', 'lab_samples.view', 'lab_samples.create', 'lab_samples.edit',
+                    'lab_home_collection.view', 'lab_home_collection.edit',
                 ],
             ],
             'accountant' => [

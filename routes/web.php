@@ -35,6 +35,8 @@ use Illuminate\Support\Facades\Route;
 
 // Public Landing
 Route::get('/', [LandingController::class, 'index'])->name('home');
+// Public minimal report verification (no clinical values / no patient PII)
+Route::get('/verify-report/{token}', [\App\Modules\Laboratory\Controllers\LaboratoryController::class, 'verifyPublic'])->name('laboratory.reports.verify');
 
 // Guest Authentication Routes
 Route::middleware('guest')->group(function () {
@@ -326,5 +328,8 @@ Route::middleware('auth')->group(function () {
         // Phase 3: Modular Clinic & Hospital Routes
         require __DIR__.'/modules/clinic.php';
         require __DIR__.'/modules/hospital.php';
+
+        // Phase 4: Pathology & Diagnostic Laboratory Routes
+        require __DIR__.'/modules/laboratory.php';
     });
 });

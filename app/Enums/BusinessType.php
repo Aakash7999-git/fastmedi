@@ -45,7 +45,7 @@ enum BusinessType: string
             self::MEDICAL_STORE => 'pharmacy.dashboard',
             self::CLINIC => 'clinic.dashboard',
             self::HOSPITAL => 'hospital.dashboard',
-            self::PATHOLOGY_LAB => 'modules.pathology.dashboard',
+            self::PATHOLOGY_LAB => 'laboratory.dashboard',
         };
     }
 

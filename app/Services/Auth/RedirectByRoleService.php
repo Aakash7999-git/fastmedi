@@ -44,7 +44,7 @@ class RedirectByRoleService
         }
 
         if ($user->hasRole('lab_technician', $tenant->id)) {
-            return route('modules.pathology.dashboard');
+            return route('laboratory.dashboard');
         }
 
         return route('staff.dashboard');

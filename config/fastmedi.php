@@ -100,5 +100,13 @@ return [
         'hospital_wards' => 'Hospital Wards & Beds',
         'hospital_admissions' => 'Hospital IPD Admissions',
         'hospital_nursing' => 'Nursing & Medication Records',
+        'lab_catalogue' => 'Laboratory Test Catalogue',
+        'lab_orders' => 'Laboratory Orders & Bookings',
+        'lab_samples' => 'Sample Collection & Tracking',
+        'lab_results' => 'Laboratory Result Entry',
+        'lab_reports' => 'Laboratory Reports & Approval',
+        'lab_home_collection' => 'Home Sample Collection',
+        'lab_inventory' => 'Laboratory Inventory & QC',
+        'lab_settings' => 'Laboratory Settings',
     ],
 ];

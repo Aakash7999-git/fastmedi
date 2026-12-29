@@ -147,6 +147,35 @@
                             <x-nav-link href="{{ route('hospital.wards.index') }}" :active="request()->routeIs('hospital.wards.*')" icon="heart">Wards &amp; Beds</x-nav-link>
                             <x-nav-link href="{{ route('hospital.admissions.index') }}" :active="request()->routeIs('hospital.admissions.*')" icon="document">IPD Admissions</x-nav-link>
                         @endif
+                    @elseif($activeTenant->business_type === \App\Enums\BusinessType::PATHOLOGY_LAB)
+                        <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Pathology Lab</p>
+                        @if($user->hasPermission('pathology.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.dashboard') }}" :active="request()->routeIs('laboratory.dashboard')" icon="dashboard">Lab Dashboard</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_catalogue.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.catalogue.index') }}" :active="request()->routeIs('laboratory.catalogue.*')" icon="beaker">Test Catalogue</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_orders.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.orders.index') }}" :active="request()->routeIs('laboratory.orders.*')" icon="document">Test Bookings</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_samples.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.samples.index') }}" :active="request()->routeIs('laboratory.samples.*')" icon="activity">Sample Tracking</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_results.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.technician.index') }}" :active="request()->routeIs('laboratory.technician.*')" icon="layers">Technician Panel</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_reports.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.approvals.index') }}" :active="request()->routeIs('laboratory.approvals.*')" icon="shield">Pathologist Approvals</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_home_collection.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.home-collections.index') }}" :active="request()->routeIs('laboratory.home-collections.*')" icon="branch">Home Collection</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_inventory.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.operations.index') }}" :active="request()->routeIs('laboratory.operations.*')" icon="card">Inventory &amp; QC</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('lab_settings.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('laboratory.settings.index') }}" :active="request()->routeIs('laboratory.settings.*')" icon="settings">Lab Settings</x-nav-link>
+                        @endif
                     @else
                         <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Healthcare Module</p>
                         <x-nav-link href="{{ route($activeTenant->business_type->moduleRoute()) }}" :active="request()->routeIs('modules.*')" icon="heart">
