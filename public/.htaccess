@@ -5,6 +5,13 @@
 
     RewriteEngine On
 
+    # Deny hidden files and backup/config files
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule \.(env|log|sql|sqlite|bak|swp|ini|conf)$ - [F,L,NC]
+
+    # Prevent PHP script execution inside uploaded/storage directories
+    RewriteRule ^storage/.*\.(php[0-9]?|phtml|phar|sh|pl|py)$ - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

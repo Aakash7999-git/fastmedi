@@ -3,7 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('fastmedi.name', 'FastMedi') }} — Unified Multi-Tenant Healthcare SaaS Platform</title>
+    <meta name="description" content="FastMedi is a unified healthcare management platform for medical stores, clinics, hospitals, pathology laboratories, patient services, and double-entry financial accounting.">
+    <meta property="og:title" content="{{ config('fastmedi.name', 'FastMedi') }} — Integrated Healthcare Management Platform">
+    <meta property="og:description" content="Manage pharmacies, clinics, hospitals, diagnostic labs, patients, and accounting from one secure multi-tenant healthcare platform.">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <title>{{ config('fastmedi.name', 'FastMedi') }} — Integrated Healthcare Management Platform</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-white text-slate-800 antialiased">
@@ -82,8 +87,8 @@
                         <div class="p-5 bg-white">
                             <div class="flex items-center justify-between gap-3">
                                 <div>
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-teal-600">Phase 2 Active</p>
-                                    <h3 class="text-sm font-bold text-slate-900">Pharmacy POS &amp; Multi-Tenant SaaS</h3>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-teal-600">Integrated Suite</p>
+                                    <h3 class="text-sm font-bold text-slate-900">Pharmacy, Clinical, Lab &amp; Accounting</h3>
                                 </div>
                                 <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-600/20">Production Ready</span>
                             </div>
@@ -217,7 +222,7 @@
 
     <footer class="border-t border-slate-200 bg-slate-50 py-8">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <p>&copy; {{ date('Y') }} {{ config('fastmedi.name', 'FastMedi') }} Healthcare SaaS Platform. Phase 1 Core Foundation.</p>
+            <p>&copy; {{ date('Y') }} {{ config('fastmedi.name', 'FastMedi') }} Integrated Healthcare Management Platform.</p>
             <div class="flex items-center gap-5">
                 <a href="{{ route('login') }}" class="hover:text-teal-700">Sign In</a>
                 <a href="{{ route('register') }}" class="hover:text-teal-700">Register Business</a>

@@ -1,2 +1,26 @@
 User-agent: *
-Disallow:
+Allow: /$
+Allow: /patient/register
+Allow: /register
+Allow: /login
+Disallow: /super-admin/
+Disallow: /owner/
+Disallow: /staff/
+Disallow: /pharmacy/
+Disallow: /clinic/
+Disallow: /hospital/
+Disallow: /laboratory/
+Disallow: /patient/
+Disallow: /finance/
+Disallow: /accounting/
+Disallow: /account/
+Disallow: /notifications/
+Disallow: /onboarding/
+Disallow: /modules/
+Disallow: /api/
+Disallow: /verify-report/
+Disallow: /mfa/
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: /sitemap.xml

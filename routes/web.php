@@ -32,8 +32,18 @@ use App\Services\Auth\RedirectByRoleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Public Landing
+// Public Landing & SEO Sitemap
 Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', function () {
+    $urls = [route('home'), route('login'), route('register'), route('patient.register')];
+    $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    foreach ($urls as $url) {
+        $xml .= '<url><loc>'.e($url).'</loc><changefreq>weekly</changefreq></url>';
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
 // Public minimal report verification (no clinical values / no patient PII)
 Route::get('/verify-report/{token}', [\App\Modules\Laboratory\Controllers\LaboratoryController::class, 'verifyPublic'])->name('laboratory.reports.verify');
 

@@ -1,0 +1,29 @@
+# FastMedi Root Protection (.htaccess)
+# IMPORTANT: In staging/production, ALWAYS point Apache DocumentRoot or Nginx root
+# directly to the /public directory. This file provides defense-in-depth if hosted
+# inside a subfolder such as XAMPP htdocs.
+
+Options -Indexes -MultiViews
+
+# Block dotfiles and sensitive project files unconditionally
+<FilesMatch "(^\.|\.(env|git|log|sql|sqlite|sqlite3|bak|swp|dist|lock|md|yml|yaml|xml)$|^(artisan|composer\.json|composer\.lock|package\.json|package-lock\.json|phpunit\.xml|vite\.config\.js))">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct HTTP access to internal Laravel directories
+    RewriteRule ^(\.git|app|bootstrap|config|database|deployment|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|\.env.*)$ - [F,L,NC]
+
+    # Route all safe requests through public/
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
