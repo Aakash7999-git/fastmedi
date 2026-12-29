@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
             PharmacyDemoSeeder::class,
             ClinicalDemoSeeder::class,
             LaboratoryDemoSeeder::class,
+            PatientPortalDemoSeeder::class,
+            FinanceDemoSeeder::class,
         ]);
     }
 }

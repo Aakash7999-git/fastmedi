@@ -41,16 +41,23 @@ class TenantIsolationTest extends TestCase
     {
         $context = app(TenantContext::class);
 
-        $context->runFor($this->tenantA, function () {
+        $expectedA = PatientProfile::withoutGlobalScopes()->where('tenant_id', $this->tenantA->id)->count();
+        $expectedB = PatientProfile::withoutGlobalScopes()->where('tenant_id', $this->tenantB->id)->count();
+
+        $context->runFor($this->tenantA, function () use ($expectedA) {
+            $profiles = PatientProfile::all();
             $this->assertCount(1, Branch::all());
-            $this->assertCount(1, PatientProfile::all());
-            $this->assertSame($this->tenantA->id, PatientProfile::first()->tenant_id);
+            $this->assertGreaterThanOrEqual(1, $expectedA);
+            $this->assertCount($expectedA, $profiles);
+            $this->assertTrue($profiles->every(fn ($p) => $p->tenant_id === $this->tenantA->id));
         });
 
-        $context->runFor($this->tenantB, function () {
+        $context->runFor($this->tenantB, function () use ($expectedB) {
+            $profiles = PatientProfile::all();
             $this->assertCount(1, Branch::all());
-            $this->assertCount(1, PatientProfile::all());
-            $this->assertSame($this->tenantB->id, PatientProfile::first()->tenant_id);
+            $this->assertGreaterThanOrEqual(1, $expectedB);
+            $this->assertCount($expectedB, $profiles);
+            $this->assertTrue($profiles->every(fn ($p) => $p->tenant_id === $this->tenantB->id));
         });
     }
 

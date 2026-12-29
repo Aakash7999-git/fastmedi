@@ -108,5 +108,13 @@ return [
         'lab_home_collection' => 'Home Sample Collection',
         'lab_inventory' => 'Laboratory Inventory & QC',
         'lab_settings' => 'Laboratory Settings',
+        'finance_dashboard' => 'Finance Overview',
+        'finance_expenses' => 'Expenses & Approvals',
+        'finance_accounting' => 'Accounting & Journals',
+        'finance_banking' => 'Cash, Bank & Reconciliation',
+        'finance_tax' => 'GST & Tax Management',
+        'finance_analytics' => 'Business Analytics',
+        'finance_automation' => 'Business Automation',
+        'finance_reports' => 'Financial Statements & Exports',
     ],
 ];

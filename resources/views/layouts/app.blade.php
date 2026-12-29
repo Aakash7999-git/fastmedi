@@ -183,6 +183,39 @@
                         </x-nav-link>
                     @endif
 
+                    @if($user->hasPermission('finance_dashboard.view') || $user->hasPermission('finance_accounting.view') || $user->hasPermission('finance_analytics.view') || $isImpersonating)
+                        <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Finance &amp; Accounting</p>
+                        @if($user->hasPermission('finance_dashboard.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('finance.dashboard') }}" :active="request()->routeIs('finance.dashboard')" icon="dashboard">Finance Overview</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_expenses.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('finance.expenses.index') }}" :active="request()->routeIs('finance.expenses.*')" icon="receipt">Expenses &amp; Approvals</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_banking.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('finance.banking.index') }}" :active="request()->routeIs('finance.banking.*')" icon="card">Cash &amp; Banking</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_dashboard.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('finance.rp.index') }}" :active="request()->routeIs('finance.rp.*')" icon="activity">Receivables &amp; Payables</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_accounting.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('accounting.accounts.index') }}" :active="request()->routeIs('accounting.accounts.*')" icon="layers">Chart of Accounts</x-nav-link>
+                            <x-nav-link href="{{ route('accounting.journals.index') }}" :active="request()->routeIs('accounting.journals.*')" icon="document">Journal Entries</x-nav-link>
+                            <x-nav-link href="{{ route('accounting.ledger.index') }}" :active="request()->routeIs('accounting.ledger.*')" icon="document">General Ledger</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_reports.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('accounting.statements.index') }}" :active="request()->routeIs('accounting.statements.*')" icon="card">Statements (P&amp;L / BS)</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_tax.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('finance.tax.index') }}" :active="request()->routeIs('finance.tax.*')" icon="receipt">GST &amp; Tax</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_analytics.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('finance.analytics.index') }}" :active="request()->routeIs('finance.analytics.*')" icon="activity">Business Analytics</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('finance_automation.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('finance.automation.index') }}" :active="request()->routeIs('finance.automation.*')" icon="bell">Automation</x-nav-link>
+                        @endif
+                    @endif
+
                     @if($user->hasPermission('branches.view') || $user->hasPermission('users.view') || $user->hasPermission('roles.view') || $isImpersonating)
                         <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Organization</p>
                         @if($user->hasPermission('branches.view') || $isImpersonating)
@@ -196,18 +229,31 @@
                         @endif
                     @endif
 
-                    @if($user->hasPermission('subscriptions.view') || $user->hasPermission('settings.view') || $isImpersonating)
+                    @if($user->hasPermission('settings.view') || $user->hasPermission('subscriptions.view') || $isImpersonating)
                         <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Administration</p>
-                        @if($user->hasPermission('subscriptions.view') || $isImpersonating)
-                            <x-nav-link href="{{ route('owner.subscription.index') }}" :active="request()->routeIs('owner.subscription.*')" icon="card">Subscription &amp; Billing</x-nav-link>
-                        @endif
                         @if($user->hasPermission('settings.view') || $isImpersonating)
                             <x-nav-link href="{{ route('owner.settings.index') }}" :active="request()->routeIs('owner.settings.*')" icon="settings">Business Settings</x-nav-link>
+                        @endif
+                        @if($user->hasPermission('subscriptions.view') || $isImpersonating)
+                            <x-nav-link href="{{ route('owner.subscription.index') }}" :active="request()->routeIs('owner.subscription.*')" icon="card">Account Plan</x-nav-link>
                         @endif
                     @endif
                 @elseif($user->isPatient())
                     <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Patient Portal</p>
-                    <x-nav-link href="{{ route('patient.dashboard') }}" :active="request()->routeIs('patient.dashboard')" icon="heart">My Health Portal</x-nav-link>
+                    <x-nav-link href="{{ route('patient.dashboard') }}" :active="request()->routeIs('patient.dashboard')" icon="dashboard">Dashboard</x-nav-link>
+                    <x-nav-link href="{{ route('patient.discover') }}" :active="request()->routeIs('patient.discover')" icon="building">Find Healthcare</x-nav-link>
+                    <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Care &amp; Records</p>
+                    <x-nav-link href="{{ route('patient.appointments.index') }}" :active="request()->routeIs('patient.appointments.*')" icon="activity">Appointments</x-nav-link>
+                    <x-nav-link href="{{ route('patient.prescriptions.index') }}" :active="request()->routeIs('patient.prescriptions.*')" icon="document">Prescriptions</x-nav-link>
+                    <x-nav-link href="{{ route('patient.reports.index') }}" :active="request()->routeIs('patient.reports.*')" icon="beaker">Lab Tests &amp; Reports</x-nav-link>
+                    <x-nav-link href="{{ route('patient.health-records.index') }}" :active="request()->routeIs('patient.health-records.*')" icon="heart">Health Records</x-nav-link>
+                    <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Orders &amp; Billing</p>
+                    <x-nav-link href="{{ route('patient.medicines.index') }}" :active="request()->routeIs('patient.medicines.*')" icon="pill">Order Medicines</x-nav-link>
+                    <x-nav-link href="{{ route('patient.payments.index') }}" :active="request()->routeIs('patient.payments.*')" icon="receipt">Payments &amp; Receipts</x-nav-link>
+                    <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Family &amp; Support</p>
+                    <x-nav-link href="{{ route('patient.dependents.index') }}" :active="request()->routeIs('patient.dependents.*')" icon="users">Family Profiles</x-nav-link>
+                    <x-nav-link href="{{ route('patient.support.index') }}" :active="request()->routeIs('patient.support.*')" icon="bell">Support Tickets</x-nav-link>
+                    <x-nav-link href="{{ route('patient.profile.index') }}" :active="request()->routeIs('patient.profile.*')" icon="settings">Profile &amp; Prefs</x-nav-link>
                 @endif
 
                 <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Account</p>
@@ -263,11 +309,10 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
-                    @if($activeTenant && ! $inSuperAdmin && $activeTenant->currentSubscription)
-                        <a href="{{ route('owner.subscription.index') }}"
-                            class="hidden md:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset {{ $activeTenant->currentSubscription->status->badgeClasses() }}">
-                            {{ $activeTenant->currentSubscription->plan?->name ?? 'Plan' }} &bull; {{ $activeTenant->currentSubscription->status->label() }}
-                        </a>
+                    @if($activeTenant && ! $inSuperAdmin)
+                        <span class="hidden md:inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                            {{ $activeTenant->business_type->shortLabel() }} &bull; {{ $activeTenant->code }}
+                        </span>
                     @endif
                     <livewire:notifications.notification-bell />
                 </div>

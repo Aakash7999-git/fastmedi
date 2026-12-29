@@ -44,9 +44,9 @@
             <button type="submit" class="btn-primary w-full py-2.5">Sign In</button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
-            New healthcare business?
-            <a href="{{ route('register') }}" class="font-semibold text-teal-600 hover:text-teal-700">Register your organization</a>
+        <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500 space-y-1.5">
+            <p>New healthcare business? <a href="{{ route('register') }}" class="font-semibold text-teal-600 hover:text-teal-700">Register your organization</a></p>
+            <p>Looking for doctors, labs or medicines? <a href="{{ route('patient.register') }}" class="font-semibold text-sky-600 hover:text-sky-700">Create a Patient Account</a></p>
         </div>
     </div>
 </div>

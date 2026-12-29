@@ -13,3 +13,4 @@ All images in this directory are stored locally for reliable, zero-external-depe
 | `clinic-banner.jpg` | Doctor consultation and outpatient care | `https://unsplash.com/photos/1666214280557-f1b5022eb634` | Unsplash License |
 | `hospital-banner.jpg` | Modern hospital inpatient room and facility | `https://unsplash.com/photos/1538108149393-fbbd81895907` | Unsplash License |
 | `lab-banner.jpg` | Laboratory scientist working with microscope and samples | `https://unsplash.com/photos/1581093588401-fbb62a02f120` | Unsplash License |
+| `patient-banner.jpg` | Patient digital healthcare laptop consultation | `https://unsplash.com/photos/1576091160550-2173dba999ef` | Unsplash License |

@@ -16,7 +16,6 @@ use App\Http\Controllers\Owner\RoleController as OwnerRoleController;
 use App\Http\Controllers\Owner\SettingsController as OwnerSettingsController;
 use App\Http\Controllers\Owner\StaffController as OwnerStaffController;
 use App\Http\Controllers\Owner\SubscriptionController as OwnerSubscriptionController;
-use App\Http\Controllers\Patient\DashboardController as PatientDashboardController;
 use App\Http\Controllers\Pharmacy\DashboardController as PharmacyDashboardController;
 use App\Http\Controllers\Pharmacy\FinanceReportSettingsController;
 use App\Http\Controllers\Pharmacy\InventoryBatchController;
@@ -48,6 +47,10 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [RegisterBusinessController::class, 'create'])->name('register');
     Route::post('/register', [RegisterBusinessController::class, 'store'])->middleware('throttle:10,1');
+
+    // Public Patient Self-Registration
+    Route::get('/patient/register', [\App\Modules\PatientPortal\Controllers\PatientPortalController::class, 'showRegister'])->name('patient.register');
+    Route::post('/patient/register', [\App\Modules\PatientPortal\Controllers\PatientPortalController::class, 'register'])->middleware('throttle:10,1');
 
     Route::get('/forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
@@ -93,10 +96,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
-    // Patient Portal (Foundation Only)
-    Route::prefix('patient')->name('patient.')->group(function () {
-        Route::get('/dashboard', [PatientDashboardController::class, 'index'])->name('dashboard');
-    });
+    // Phase 5: Complete Patient Portal & Online Healthcare Services
+    require __DIR__.'/modules/patient.php';
 
     // Super Admin Exit Tenant Switch (must stay accessible while impersonating)
     Route::post('/super-admin/exit-switch', [BusinessController::class, 'exitSwitch'])
@@ -331,5 +332,8 @@ Route::middleware('auth')->group(function () {
 
         // Phase 4: Pathology & Diagnostic Laboratory Routes
         require __DIR__.'/modules/laboratory.php';
+
+        // Phase 6: Finance, Accounting, Analytics & Automation Routes
+        require __DIR__.'/modules/finance.php';
     });
 });
