@@ -23,7 +23,7 @@
     <div class="card-surface overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-xs">
-                <thead><tr><th class="table-th">Medicine</th><th class="table-th">Batch</th><th class="table-th">Branch</th><th class="table-th">Expiry</th><th class="table-th">Avail / Purch</th><th class="table-th">Cost / MRP</th><th class="table-th">Status</th></tr></thead>
+                <thead><tr><th class="table-th">Medicine</th><th class="table-th">Batch</th><th class="table-th">Branch</th><th class="table-th">Expiry</th><th class="table-th">Avail / Purch</th><th class="table-th">Cost / MRP</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
                 <tbody>
                     @foreach($batches as $b)
                         <tr class="{{ $b->isExpired() ? 'bg-rose-50/40' : '' }}">
@@ -34,6 +34,19 @@
                             <td class="table-td font-bold">{{ $b->available_quantity }} <span class="text-slate-400 font-normal">/ {{ $b->purchase_quantity }}</span></td>
                             <td class="table-td">₹{{ $b->purchase_price }} / ₹{{ $b->mrp }}</td>
                             <td class="table-td uppercase font-semibold">{{ $b->status }}</td>
+                            <td class="table-td text-right whitespace-nowrap">
+                                @if(!$b->isExpired())
+                                    <form method="POST" action="{{ route('pharmacy.batches.status', $b) }}" class="inline">
+                                        @csrf
+                                        <input type="hidden" name="status" value="{{ $b->status === 'quarantined' ? 'active' : 'quarantined' }}">
+                                        <button type="submit" class="btn-secondary py-1 px-2 text-[11px]">
+                                            {{ $b->status === 'quarantined' ? 'Activate' : 'Quarantine' }}
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-[11px] font-semibold text-rose-600">Blocked</span>
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

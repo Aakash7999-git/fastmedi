@@ -23,9 +23,22 @@ class PurchaseSupplierController extends Controller
         protected PurchaseService $purchaseService,
     ) {}
 
-    public function suppliers(): View
+    public function suppliers(Request $request): View
     {
-        $suppliers = Supplier::withCount('purchases')->orderBy('name')->paginate(20);
+        $query = Supplier::withCount('purchases');
+
+        if ($search = trim((string) $request->query('search'))) {
+            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
+                ->orWhere('company_name', 'like', "%{$search}%")
+                ->orWhere('mobile', 'like', "%{$search}%")
+                ->orWhere('gstin', 'like', "%{$search}%")
+                ->orWhere('city', 'like', "%{$search}%"));
+        }
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->query('status') === 'active');
+        }
+
+        $suppliers = $query->orderBy('name')->paginate(20)->withQueryString();
 
         return view('pharmacy.suppliers.index', compact('suppliers'));
     }
@@ -64,6 +77,42 @@ class PurchaseSupplierController extends Controller
         $supplier->load(['purchases.branch', 'payments.purchase', 'returns.medicine']);
 
         return view('pharmacy.suppliers.show', compact('supplier'));
+    }
+
+    public function updateSupplier(Request $request, Supplier $supplier): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'company_name' => ['nullable', 'string', 'max:180'],
+            'contact_person' => ['nullable', 'string', 'max:120'],
+            'mobile' => ['nullable', 'string', 'max:25'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'gstin' => ['nullable', 'string', 'max:20'],
+            'drug_license_number' => ['nullable', 'string', 'max:100'],
+            'payment_terms_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $data['payment_terms_days'] = (int) ($data['payment_terms_days'] ?? $supplier->payment_terms_days ?? 30);
+        $data['is_active'] = $request->boolean('is_active');
+        $supplier->update($data);
+
+        return back()->with('status', "Supplier '{$supplier->name}' updated.");
+    }
+
+    public function destroySupplier(Supplier $supplier): RedirectResponse
+    {
+        if ($supplier->purchases()->exists() || $supplier->payments()->exists() || $supplier->returns()->exists()) {
+            return back()->with('error', 'Cannot delete supplier with existing purchases, payments, or returns. Mark them inactive instead.');
+        }
+
+        $name = $supplier->name;
+        $supplier->delete();
+
+        return redirect()->route('pharmacy.suppliers.index')->with('status', "Supplier '{$name}' deleted.");
     }
 
     public function paySupplier(Request $request, Supplier $supplier): RedirectResponse

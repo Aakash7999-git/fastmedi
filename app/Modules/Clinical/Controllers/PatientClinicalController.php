@@ -94,6 +94,25 @@ class PatientClinicalController extends Controller
         return view('modules.clinic.patient-profile', compact('patient', 'doctors'));
     }
 
+    public function updatePatient(Request $request, Patient $patient): RedirectResponse
+    {
+        $data = $request->validate([
+            'full_name' => ['required', 'string', 'max:160'],
+            'mobile' => ['required', 'string', 'max:25'],
+            'date_of_birth' => ['nullable', 'date'],
+            'gender' => ['nullable', 'string', 'max:20'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'blood_group' => ['nullable', 'string', 'max:10'],
+            'emergency_contact_name' => ['nullable', 'string', 'max:120'],
+            'emergency_contact_phone' => ['nullable', 'string', 'max:25'],
+        ]);
+
+        $patient->update($data);
+
+        return back()->with('status', "Patient '{$patient->full_name}' updated.");
+    }
+
     public function addAllergy(Request $request, Patient $patient): RedirectResponse
     {
         $tenant = $this->tenantContext->get();

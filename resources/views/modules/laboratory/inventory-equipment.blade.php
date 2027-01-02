@@ -44,21 +44,25 @@
     <div class="grid lg:grid-cols-2 gap-5">
         <div class="card-surface overflow-hidden">
             <div class="px-4 py-3 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Lab Consumables &amp; Reagents</h3></div>
-            <table class="w-full text-xs">
-                <thead><tr><th class="table-th">Item</th><th class="table-th">Category</th><th class="table-th">Qty</th></tr></thead>
-                <tbody>
-                    @forelse($inventory as $it)<tr><td class="table-td font-semibold">{{ $it->name }}</td><td class="table-td">{{ $it->category }}</td><td class="table-td font-bold">{{ $it->quantity }}</td></tr>@empty<tr><td colspan="3" class="table-td py-6 text-center text-slate-400">No items added.</td></tr>@endforelse
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                    <thead><tr><th class="table-th">Item</th><th class="table-th">Category</th><th class="table-th">Qty</th></tr></thead>
+                    <tbody>
+                        @forelse($inventory as $it)<tr><td class="table-td font-semibold">{{ $it->name }}</td><td class="table-td">{{ $it->category }}</td><td class="table-td font-bold">{{ $it->quantity }}</td></tr>@empty<tr><td colspan="3" class="table-td py-6 text-center text-slate-400">No items added.</td></tr>@endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
         <div class="card-surface overflow-hidden">
             <div class="px-4 py-3 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Recent QC Runs</h3></div>
-            <table class="w-full text-xs">
-                <thead><tr><th class="table-th">Lot</th><th class="table-th">Expected / Observed</th><th class="table-th">Status</th></tr></thead>
-                <tbody>
-                    @forelse($qcs as $qc)<tr><td class="table-td font-mono">{{ $qc->control_lot }}</td><td class="table-td">{{ $qc->expected_range }} / <strong>{{ $qc->observed_value }}</strong></td><td class="table-td uppercase font-bold">{{ $qc->status }}</td></tr>@empty<tr><td colspan="3" class="table-td py-6 text-center text-slate-400">No QC records yet.</td></tr>@endforelse
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                    <thead><tr><th class="table-th">Lot</th><th class="table-th">Expected / Observed</th><th class="table-th">Status</th></tr></thead>
+                    <tbody>
+                        @forelse($qcs as $qc)<tr><td class="table-td font-mono">{{ $qc->control_lot }}</td><td class="table-td">{{ $qc->expected_range }} / <strong>{{ $qc->observed_value }}</strong></td><td class="table-td uppercase font-bold">{{ $qc->status }}</td></tr>@empty<tr><td colspan="3" class="table-td py-6 text-center text-slate-400">No QC records yet.</td></tr>@endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

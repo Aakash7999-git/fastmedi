@@ -33,21 +33,23 @@
     <!-- GST Slab Table -->
     <div class="card-surface overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">GST Summary by Tax Slab ({{ $from }} to {{ $to }})</h3></div>
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">GST Slab</th><th class="table-th text-right">Taxable Value</th><th class="table-th text-right">Total GST</th><th class="table-th text-right">Invoice Value</th></tr></thead>
-            <tbody>
-                @forelse($gstSlabs as $slab)
-                    <tr>
-                        <td class="table-td font-bold">{{ $slab->gst_rate }}%</td>
-                        <td class="table-td text-right">₹{{ number_format((float) $slab->taxable_value, 2) }}</td>
-                        <td class="table-td text-right">₹{{ number_format((float) $slab->total_gst, 2) }}</td>
-                        <td class="table-td text-right font-bold">₹{{ number_format((float) $slab->invoice_value, 2) }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="table-td py-6 text-center text-slate-400">No taxable sales in this period.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">GST Slab</th><th class="table-th text-right">Taxable Value</th><th class="table-th text-right">Total GST</th><th class="table-th text-right">Invoice Value</th></tr></thead>
+                <tbody>
+                    @forelse($gstSlabs as $slab)
+                        <tr>
+                            <td class="table-td font-bold">{{ $slab->gst_rate }}%</td>
+                            <td class="table-td text-right">₹{{ number_format((float) $slab->taxable_value, 2) }}</td>
+                            <td class="table-td text-right">₹{{ number_format((float) $slab->total_gst, 2) }}</td>
+                            <td class="table-td text-right font-bold">₹{{ number_format((float) $slab->invoice_value, 2) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="table-td py-6 text-center text-slate-400">No taxable sales in this period.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

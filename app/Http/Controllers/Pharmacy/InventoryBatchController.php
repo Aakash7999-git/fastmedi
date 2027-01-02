@@ -143,6 +143,21 @@ class InventoryBatchController extends Controller
         return back()->with('status', 'Batch added to inventory.');
     }
 
+    public function updateBatchStatus(Request $request, MedicineBatch $batch): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:active,quarantined,expired,returned'],
+        ]);
+
+        if ($data['status'] === 'active' && $batch->isExpired()) {
+            return back()->with('error', "Batch {$batch->batch_number} is past its expiry date and cannot be reactivated for sale.");
+        }
+
+        $batch->update(['status' => $data['status']]);
+
+        return back()->with('status', "Batch {$batch->batch_number} marked as {$data['status']}.");
+    }
+
     public function expiry(): View
     {
         $tenant = $this->tenantContext->get();

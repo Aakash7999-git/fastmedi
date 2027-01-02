@@ -137,6 +137,26 @@ class LaboratoryController extends Controller
         return back()->with('status', "Test '{$test->name}' added to catalogue.");
     }
 
+    public function updateTest(Request $request, LaboratoryTest $test): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:180'],
+            'category' => ['required', 'string', 'max:80'],
+            'sample_type' => ['required', 'string', 'max:60'],
+            'container_type' => ['required', 'string', 'max:60'],
+            'turnaround_hours' => ['required', 'integer', 'min:1', 'max:720'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:28'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $data['tax_rate'] = (float) ($data['tax_rate'] ?? $test->tax_rate ?? 0);
+        $data['is_active'] = $request->boolean('is_active');
+        $test->update($data);
+
+        return back()->with('status', "Test '{$test->name}' updated.");
+    }
+
     public function storeParameter(Request $request, LaboratoryTest $test): RedirectResponse
     {
         $tenant = $this->tenantContext->get();
@@ -153,6 +173,14 @@ class LaboratoryController extends Controller
         LaboratoryTestParameter::create(array_merge($data, ['tenant_id' => $tenant->id, 'test_id' => $test->id]));
 
         return back()->with('status', "Parameter '{$data['name']}' added.");
+    }
+
+    public function destroyParameter(LaboratoryTest $test, LaboratoryTestParameter $parameter): RedirectResponse
+    {
+        abort_unless((int) $parameter->test_id === $test->id, 404);
+        $parameter->delete();
+
+        return back()->with('status', 'Test parameter removed.');
     }
 
     public function storePackage(Request $request): RedirectResponse
@@ -176,9 +204,18 @@ class LaboratoryController extends Controller
         return back()->with('status', "Package '{$pkg->name}' created.");
     }
 
-    public function orders(): View
+    public function orders(Request $request): View
     {
-        $orders = LaboratoryOrder::with(['patient', 'samples', 'report', 'invoice'])->latest()->paginate(20);
+        $query = LaboratoryOrder::with(['patient', 'samples', 'report', 'invoice']);
+        if ($search = trim((string) $request->query('search'))) {
+            $query->where(fn ($q) => $q->where('order_number', 'like', "%{$search}%")
+                ->orWhereHas('patient', fn ($p) => $p->where('full_name', 'like', "%{$search}%")));
+        }
+        if ($status = $request->query('status')) {
+            $query->where('status', $status);
+        }
+
+        $orders = $query->latest()->paginate(20)->withQueryString();
         $patients = Patient::orderBy('full_name')->get();
         $tests = LaboratoryTest::where('is_active', true)->orderBy('name')->get();
         $packages = LaboratoryTestPackage::where('is_active', true)->orderBy('name')->get();
@@ -224,9 +261,19 @@ class LaboratoryController extends Controller
         return view('modules.laboratory.order-show', compact('order', 'barcodes'));
     }
 
-    public function samples(): View
+    public function samples(Request $request): View
     {
-        $samples = LaboratorySample::with(['patient', 'order', 'branch'])->latest()->paginate(25);
+        $query = LaboratorySample::with(['patient', 'order', 'branch']);
+        if ($search = trim((string) $request->query('search'))) {
+            $query->where(fn ($q) => $q->where('sample_code', 'like', "%{$search}%")
+                ->orWhereHas('patient', fn ($p) => $p->where('full_name', 'like', "%{$search}%"))
+                ->orWhereHas('order', fn ($o) => $o->where('order_number', 'like', "%{$search}%")));
+        }
+        if ($status = $request->query('status')) {
+            $query->where('status', $status);
+        }
+
+        $samples = $query->latest()->paginate(25)->withQueryString();
 
         return view('modules.laboratory.samples', compact('samples'));
     }

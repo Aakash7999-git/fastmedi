@@ -24,23 +24,25 @@
     </form>
 
     <div class="card-surface overflow-hidden">
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Invoice</th><th class="table-th">Patient</th><th class="table-th">Total</th><th class="table-th">Due</th><th class="table-th">Status</th><th class="table-th text-right">View</th></tr></thead>
-            <tbody>
-                @forelse($invoices as $inv)
-                    <tr>
-                        <td class="table-td font-mono font-semibold text-teal-700">{{ $inv->invoice_number }}</td>
-                        <td class="table-td font-semibold">{{ $inv->patient?->full_name }}</td>
-                        <td class="table-td font-bold">₹{{ number_format((float) $inv->grand_total, 2) }}</td>
-                        <td class="table-td {{ (float) $inv->due_amount > 0 ? 'text-rose-600 font-semibold' : '' }}">₹{{ number_format((float) $inv->due_amount, 2) }}</td>
-                        <td class="table-td uppercase font-semibold">{{ $inv->payment_status }}</td>
-                        <td class="table-td text-right"><a href="{{ route('clinic.billing.show', $inv) }}" class="btn-secondary py-1 px-2.5 text-xs">Receipt</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="table-td py-8 text-center text-slate-400">No invoices generated yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Invoice</th><th class="table-th">Patient</th><th class="table-th">Total</th><th class="table-th">Due</th><th class="table-th">Status</th><th class="table-th text-right">View</th></tr></thead>
+                <tbody>
+                    @forelse($invoices as $inv)
+                        <tr>
+                            <td class="table-td font-mono font-semibold text-teal-700">{{ $inv->invoice_number }}</td>
+                            <td class="table-td font-semibold">{{ $inv->patient?->full_name }}</td>
+                            <td class="table-td font-bold">₹{{ number_format((float) $inv->grand_total, 2) }}</td>
+                            <td class="table-td {{ (float) $inv->due_amount > 0 ? 'text-rose-600 font-semibold' : '' }}">₹{{ number_format((float) $inv->due_amount, 2) }}</td>
+                            <td class="table-td uppercase font-semibold">{{ $inv->payment_status }}</td>
+                            <td class="table-td text-right"><a href="{{ route('clinic.billing.show', $inv) }}" class="btn-secondary py-1 px-2.5 text-xs">Receipt</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="table-td py-8 text-center text-slate-400">No invoices generated yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         <div class="px-4 py-3 border-t border-slate-100">{{ $invoices->links() }}</div>
     </div>
 </div>

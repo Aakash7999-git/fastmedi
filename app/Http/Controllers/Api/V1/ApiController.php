@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\User;
 use App\Services\Audit\AuditLogService;
+use App\Services\Auth\AuthSecurityService;
 use App\Services\Tenant\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,26 +19,72 @@ class ApiController extends Controller
         return response()->json([
             'status' => 'ok',
             'platform' => config('fastmedi.name', 'FastMedi'),
-            'phase' => 1,
+            'version' => config('fastmedi.version', '1.0.0'),
             'timestamp' => now()->toIso8601String(),
         ]);
     }
 
-    public function login(Request $request, AuditLogService $auditLog): JsonResponse
+    public function login(Request $request, AuditLogService $auditLog, AuthSecurityService $authSecurity): JsonResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
+            'code' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $user = User::where('email', strtolower(trim($credentials['email'])))->first();
+        $email = strtolower(trim($credentials['email']));
+        $user = User::where('email', $email)->first();
 
-        if (! $user || ! $user->is_active || $user->isLocked() || ! Hash::check($credentials['password'], $user->password)) {
-            $auditLog->logLoginActivity('failed', $user?->id, null, $credentials['email'], 'API invalid credentials');
+        if (! $user || ! $user->is_active) {
+            $auditLog->logLoginActivity('failed', $user?->id, $user?->primaryTenant()?->id, $email, 'API invalid credentials');
 
             return response()->json(['message' => 'Invalid credentials.'], 401);
         }
+
+        if (! Hash::check($credentials['password'], $user->password)) {
+            if (! $user->isLocked()) {
+                $authSecurity->recordFailedAttempt($user);
+                $auditLog->logLoginActivity('failed', $user->id, $user->primaryTenant()?->id, $email, 'API invalid password');
+            } else {
+                $auditLog->logLoginActivity('locked', $user->id, $user->primaryTenant()?->id, $email, 'API attempt on locked account');
+            }
+
+            return response()->json(['message' => 'Invalid credentials.'], 401);
+        }
+
+        if ($user->isLocked()) {
+            $minutes = $authSecurity->lockedMinutesRemaining($user);
+            $auditLog->logLoginActivity('locked', $user->id, $user->primaryTenant()?->id, $email, 'API account temporarily locked');
+
+            return response()->json([
+                'message' => "Account temporarily locked due to repeated failed attempts. Try again in {$minutes} minute(s).",
+            ], 423);
+        }
+
+        if ($user->mfa_enabled && $user->mfa_secret) {
+            $code = trim((string) ($credentials['code'] ?? ''));
+
+            if ($code === '') {
+                $auditLog->logLoginActivity('mfa_required', $user->id, $user->primaryTenant()?->id, $email, 'API MFA challenge required');
+
+                return response()->json([
+                    'mfa_required' => true,
+                    'message' => 'MFA verification code is required.',
+                ], 403);
+            }
+
+            if (! $authSecurity->verifyMfaCode($user, $code)) {
+                $auditLog->logLoginActivity('mfa_failed', $user->id, $user->primaryTenant()?->id, $email, 'API invalid MFA code');
+
+                return response()->json([
+                    'mfa_required' => true,
+                    'message' => 'Invalid authenticator or recovery code.',
+                ], 401);
+            }
+        }
+
+        $authSecurity->resetLoginSecurity($user, $request->ip());
 
         $token = $user->createToken($credentials['device_name'] ?? 'api-client')->plainTextToken;
         $auditLog->logLoginActivity('success', $user->id, $user->primaryTenant()?->id, $user->email);

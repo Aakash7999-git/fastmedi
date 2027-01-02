@@ -6,25 +6,144 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Audit\AuditLogService;
+use App\Services\Auth\AuthSecurityService;
 use App\Services\Auth\RedirectByRoleService;
-use App\Services\Auth\TotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    /**
+     * Local-development-only demo accounts (no passwords stored or exposed).
+     *
+     * @var array<int, array{email: string, label: string, role: string, icon: string, tone: string, badge?: string}>
+     */
+    public const DEMO_ACCOUNTS = [
+        [
+            'email' => 'admin@fastmedi.local',
+            'label' => 'Super Admin',
+            'role' => 'Platform Console',
+            'icon' => 'shield',
+            'tone' => 'slate',
+        ],
+        [
+            'email' => 'pharmacy@demo.fastmedi.local',
+            'label' => 'Pharmacy Owner',
+            'role' => 'Aarogya Care Pharmacy',
+            'icon' => 'pill',
+            'tone' => 'teal',
+        ],
+        [
+            'email' => 'cashier@demo.fastmedi.local',
+            'label' => 'Pharmacy Cashier',
+            'role' => 'POS Billing Staff',
+            'icon' => 'receipt',
+            'tone' => 'emerald',
+        ],
+        [
+            'email' => 'clinic@demo.fastmedi.local',
+            'label' => 'Clinic Owner / Doctor',
+            'role' => 'LifeLine Family Clinic',
+            'icon' => 'heart',
+            'tone' => 'sky',
+        ],
+        [
+            'email' => 'hospital@demo.fastmedi.local',
+            'label' => 'Hospital Owner',
+            'role' => 'MedVista Hospital',
+            'icon' => 'building',
+            'tone' => 'indigo',
+        ],
+        [
+            'email' => 'apexlab@demo.fastmedi.local',
+            'label' => 'Laboratory Owner',
+            'role' => 'Apex Pathology',
+            'icon' => 'beaker',
+            'tone' => 'cyan',
+        ],
+        [
+            'email' => 'lab@demo.fastmedi.local',
+            'label' => 'Lab Owner',
+            'role' => 'Precision Diagnostics',
+            'icon' => 'beaker',
+            'tone' => 'amber',
+            'badge' => 'Pending',
+        ],
+        [
+            'email' => 'patient@demo.fastmedi.local',
+            'label' => 'Patient',
+            'role' => 'Patient Health Portal',
+            'icon' => 'user',
+            'tone' => 'teal',
+        ],
+    ];
+
     public function __construct(
         protected AuditLogService $auditLog,
         protected RedirectByRoleService $redirector,
-        protected TotpService $totp,
+        protected AuthSecurityService $authSecurity,
     ) {}
 
     public function create(): View
     {
-        return view('auth.login');
+        $quickLoginEnabled = $this->quickLoginEnabled();
+        $quickAccounts = $quickLoginEnabled ? $this->availableDemoAccounts() : [];
+
+        return view('auth.login', compact('quickLoginEnabled', 'quickAccounts'));
+    }
+
+    public function quickLogin(Request $request): RedirectResponse
+    {
+        abort_unless($this->quickLoginEnabled(), 404);
+
+        $allowedEmails = array_column(self::DEMO_ACCOUNTS, 'email');
+        $validated = $request->validate([
+            'email' => ['required', 'email', Rule::in($allowedEmails)],
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $user = User::where('email', $email)->first();
+
+        if (! $user) {
+            $this->auditLog->logLoginActivity('failed', null, null, $email, 'Quick login account not found');
+
+            return redirect()->route('login')->withErrors(['email' => 'Selected demo account is not available in the database.']);
+        }
+
+        if ($user->isLocked()) {
+            $minutes = $this->authSecurity->lockedMinutesRemaining($user);
+            $this->auditLog->logLoginActivity('locked', $user->id, $user->primaryTenant()?->id, $email, 'Quick login account locked');
+
+            return redirect()->route('login')->withErrors([
+                'email' => "Account temporarily locked due to repeated failed attempts. Try again in {$minutes} minute(s).",
+            ]);
+        }
+
+        if (! $user->is_active) {
+            $this->auditLog->logLoginActivity('failed', $user->id, $user->primaryTenant()?->id, $email, 'Quick login account deactivated');
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'This demo account has been deactivated.',
+            ]);
+        }
+
+        // Preserve MFA enforcement even on local quick login.
+        if ($user->mfa_enabled && $user->mfa_secret) {
+            $request->session()->put([
+                'mfa.user_id' => $user->id,
+                'mfa.remember' => false,
+            ]);
+
+            $this->auditLog->logLoginActivity('mfa_required', $user->id, $user->primaryTenant()?->id, $email, 'Quick login MFA challenge');
+
+            return redirect()->route('mfa.challenge');
+        }
+
+        return $this->finalizeLogin($request, $user, false);
     }
 
     public function store(Request $request): RedirectResponse
@@ -45,7 +164,7 @@ class LoginController extends Controller
         }
 
         if ($user->isLocked()) {
-            $minutes = max(1, now()->diffInMinutes($user->locked_until));
+            $minutes = $this->authSecurity->lockedMinutesRemaining($user);
             $this->auditLog->logLoginActivity('locked', $user->id, $user->primaryTenant()?->id, $email, 'Account temporarily locked');
 
             return back()->withInput(['email' => $email])
@@ -60,15 +179,7 @@ class LoginController extends Controller
         }
 
         if (! Hash::check($credentials['password'], $user->password)) {
-            $maxAttempts = (int) config('fastmedi.security.max_failed_login_attempts', 5);
-            $lockMinutes = (int) config('fastmedi.security.lockout_minutes', 15);
-            $attempts = $user->failed_login_attempts + 1;
-
-            $updates = ['failed_login_attempts' => $attempts];
-            if ($attempts >= $maxAttempts) {
-                $updates['locked_until'] = now()->addMinutes($lockMinutes);
-            }
-            $user->forceFill($updates)->save();
+            $this->authSecurity->recordFailedAttempt($user);
 
             $this->auditLog->logLoginActivity('failed', $user->id, $user->primaryTenant()?->id, $email, 'Invalid password');
 
@@ -116,18 +227,7 @@ class LoginController extends Controller
             return redirect()->route('login');
         }
 
-        $code = trim($request->input('code'));
-        $valid = $this->totp->verifyCode($user->mfa_secret, $code);
-
-        if (! $valid) {
-            $recoveryCodes = $user->mfa_recovery_codes ?? [];
-            $normalized = strtoupper($code);
-            if (in_array($normalized, $recoveryCodes, true)) {
-                $remaining = array_values(array_diff($recoveryCodes, [$normalized]));
-                $user->forceFill(['mfa_recovery_codes' => $remaining])->save();
-                $valid = true;
-            }
-        }
+        $valid = $this->authSecurity->verifyMfaCode($user, (string) $request->input('code'));
 
         if (! $valid) {
             $this->auditLog->logLoginActivity('mfa_failed', $user->id, $user->primaryTenant()?->id, $user->email, 'Invalid MFA code');
@@ -160,12 +260,7 @@ class LoginController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
-        $user->forceFill([
-            'failed_login_attempts' => 0,
-            'locked_until' => null,
-            'last_login_at' => now(),
-            'last_login_ip' => $request->ip(),
-        ])->save();
+        $this->authSecurity->resetLoginSecurity($user, $request->ip());
 
         $tenant = $user->is_super_admin ? null : $user->primaryTenant();
         if ($tenant instanceof Tenant) {
@@ -177,5 +272,33 @@ class LoginController extends Controller
         $this->auditLog->logLoginActivity('success', $user->id, $tenant?->id, $user->email);
 
         return redirect()->intended($this->redirector->routeFor($user));
+    }
+
+    protected function quickLoginEnabled(): bool
+    {
+        return app()->environment('local') && (bool) config('app.debug');
+    }
+
+    /**
+     * @return array<int, array{email: string, label: string, role: string, icon: string, tone: string, name: string, is_active: bool, badge?: string}>
+     */
+    protected function availableDemoAccounts(): array
+    {
+        $emails = array_column(self::DEMO_ACCOUNTS, 'email');
+        $users = User::whereIn('email', $emails)->get()->keyBy('email');
+
+        $accounts = [];
+        foreach (self::DEMO_ACCOUNTS as $item) {
+            $user = $users->get($item['email']);
+            if (! $user) {
+                continue;
+            }
+            $accounts[] = array_merge($item, [
+                'name' => $user->name,
+                'is_active' => (bool) $user->is_active,
+            ]);
+        }
+
+        return $accounts;
     }
 }

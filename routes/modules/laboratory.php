@@ -10,7 +10,9 @@ Route::prefix('laboratory')->name('laboratory.')->middleware('business.type:path
 
     Route::get('/catalogue', [LaboratoryController::class, 'catalogue'])->middleware('permission:lab_catalogue.view')->name('catalogue.index');
     Route::post('/catalogue/tests', [LaboratoryController::class, 'storeTest'])->middleware('permission:lab_catalogue.create')->name('catalogue.tests.store');
+    Route::put('/catalogue/tests/{test}', [LaboratoryController::class, 'updateTest'])->middleware('permission:lab_catalogue.edit')->name('catalogue.tests.update');
     Route::post('/catalogue/tests/{test}/parameters', [LaboratoryController::class, 'storeParameter'])->middleware('permission:lab_catalogue.edit')->name('catalogue.parameters.store');
+    Route::delete('/catalogue/tests/{test}/parameters/{parameter}', [LaboratoryController::class, 'destroyParameter'])->middleware('permission:lab_catalogue.edit')->name('catalogue.parameters.destroy');
     Route::post('/catalogue/packages', [LaboratoryController::class, 'storePackage'])->middleware('permission:lab_catalogue.create')->name('catalogue.packages.store');
 
     Route::get('/orders', [LaboratoryController::class, 'orders'])->middleware('permission:lab_orders.view')->name('orders.index');

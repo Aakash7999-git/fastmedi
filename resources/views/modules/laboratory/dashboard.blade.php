@@ -23,7 +23,7 @@
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <x-stat-card label="Bookings (Period)" :value="$kpis['today_bookings']" :hint="$kpis['patients'].' registered patients'" icon="document" tone="cyan" />
-        <x-stat-card label="Samples Pending / Proc." :value="$kpis['samples_pending'].' / '.$kpis['samples_processing']" :hint="$kpis['samples_collected'].' collected'" icon="beaker" tone="sky" />
+        <x-stat-card label="Samples Pending / Processing" :value="$kpis['samples_pending'].' / '.$kpis['samples_processing']" :hint="$kpis['samples_collected'].' collected'" icon="beaker" tone="sky" />
         <x-stat-card label="Approvals / Released" :value="$kpis['pending_approvals'].' / '.$kpis['reports_released']" :hint="$kpis['critical_alerts'].' critical alert(s)'" icon="shield" :tone="$kpis['critical_alerts'] > 0 ? 'rose' : 'emerald'" />
         <x-stat-card label="Revenue (Period)" :value="'₹'.number_format($kpis['revenue'], 2)" :hint="'Due: ₹'.number_format($kpis['pending_payments'], 0)" icon="receipt" tone="teal" />
     </div>
@@ -50,22 +50,24 @@
 
     <div class="card-surface overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Recent Diagnostic Orders</h3></div>
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Order #</th><th class="table-th">Patient</th><th class="table-th">Status</th><th class="table-th">Report</th><th class="table-th text-right">Amount</th></tr></thead>
-            <tbody>
-                @forelse($recentOrders as $o)
-                    <tr>
-                        <td class="table-td font-mono font-semibold"><a href="{{ route('laboratory.orders.show', $o) }}" class="text-teal-700 hover:underline">{{ $o->order_number }}</a> @if($o->has_critical_result)<span class="ml-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">CRITICAL</span>@endif</td>
-                        <td class="table-td font-semibold">{{ $o->patient?->full_name }}</td>
-                        <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $o->status) }}</td>
-                        <td class="table-td font-mono">{{ $o->report?->report_number ?? 'Pending' }}</td>
-                        <td class="table-td text-right font-bold">₹{{ number_format((float) $o->grand_total, 2) }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No laboratory orders yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Order #</th><th class="table-th">Patient</th><th class="table-th">Status</th><th class="table-th">Report</th><th class="table-th text-right">Amount</th></tr></thead>
+                <tbody>
+                    @forelse($recentOrders as $o)
+                        <tr>
+                            <td class="table-td font-mono font-semibold"><a href="{{ route('laboratory.orders.show', $o) }}" class="text-teal-700 hover:underline">{{ $o->order_number }}</a> @if($o->has_critical_result)<span class="ml-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">CRITICAL</span>@endif</td>
+                            <td class="table-td font-semibold">{{ $o->patient?->full_name }}</td>
+                            <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $o->status) }}</td>
+                            <td class="table-td font-mono">{{ $o->report?->report_number ?? 'Pending' }}</td>
+                            <td class="table-td text-right font-bold">₹{{ number_format((float) $o->grand_total, 2) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No laboratory orders yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

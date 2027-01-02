@@ -63,7 +63,11 @@ class PatientPortalService
         $patientIds = $this->authorizedPatientIds($user);
 
         $upcomingAppointments = empty($patientIds) ? collect() : Appointment::withoutGlobalScopes()
-            ->with(['doctor', 'tenant', 'branch'])
+            ->with([
+                'doctor' => fn ($q) => $q->withoutGlobalScopes(),
+                'tenant',
+                'branch' => fn ($q) => $q->withoutGlobalScopes(),
+            ])
             ->whereIn('patient_id', $patientIds)
             ->whereDate('appointment_date', '>=', now()->toDateString())
             ->whereNotIn('status', ['cancelled', 'completed'])
@@ -71,7 +75,7 @@ class PatientPortalService
             ->take(5)->get();
 
         $recentPrescriptions = empty($patientIds) ? collect() : Prescription::withoutGlobalScopes()
-            ->with(['doctor', 'items'])
+            ->with(['doctor' => fn ($q) => $q->withoutGlobalScopes(), 'items'])
             ->whereIn('patient_id', $patientIds)
             ->where('status', 'finalized')
             ->latest('prescription_date')
@@ -240,8 +244,8 @@ class PatientPortalService
 
         return [
             'patients' => Patient::withoutGlobalScopes()->with(['allergies', 'medicalHistories', 'vitals'])->whereIn('id', $patientIds)->get(),
-            'consultations' => Consultation::withoutGlobalScopes()->with(['doctor', 'diagnoses'])->whereIn('patient_id', $patientIds)->latest('consultation_date')->get(),
-            'prescriptions' => Prescription::withoutGlobalScopes()->with(['doctor', 'items'])->whereIn('patient_id', $patientIds)->where('status', 'finalized')->latest('prescription_date')->get(),
+            'consultations' => Consultation::withoutGlobalScopes()->with(['doctor' => fn ($q) => $q->withoutGlobalScopes(), 'diagnoses'])->whereIn('patient_id', $patientIds)->latest('consultation_date')->get(),
+            'prescriptions' => Prescription::withoutGlobalScopes()->with(['doctor' => fn ($q) => $q->withoutGlobalScopes(), 'items'])->whereIn('patient_id', $patientIds)->where('status', 'finalized')->latest('prescription_date')->get(),
             'reports' => LaboratoryReport::withoutGlobalScopes()->with(['order.items', 'tenant'])->whereIn('patient_id', $patientIds)->where('status', 'released')->latest('released_at')->get(),
         ];
     }
@@ -273,7 +277,11 @@ class PatientPortalService
     {
         $events = collect();
         foreach ($appts as $a) {
-            $events->push(['date' => $a->appointment_date, 'label' => "Appointment with Dr. {$a->doctor?->name}", 'category' => 'appointment']);
+            $doctorName = trim((string) ($a->doctor?->name ?? ''));
+            $label = $doctorName !== ''
+                ? 'Appointment with '.(str_starts_with($doctorName, 'Dr.') ? $doctorName : 'Dr. '.$doctorName)
+                : 'Appointment scheduled';
+            $events->push(['date' => $a->appointment_date, 'label' => $label, 'category' => 'appointment']);
         }
         foreach ($rxs as $rx) {
             $events->push(['date' => $rx->prescription_date, 'label' => "Prescription {$rx->prescription_number} issued", 'category' => 'prescription']);

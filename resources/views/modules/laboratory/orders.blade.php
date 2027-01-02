@@ -49,23 +49,35 @@
     </form>
 
     <div class="card-surface overflow-hidden">
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Order #</th><th class="table-th">Patient</th><th class="table-th">Source / Priority</th><th class="table-th">Status</th><th class="table-th">Total</th><th class="table-th text-right">Open</th></tr></thead>
-            <tbody>
-                @forelse($orders as $o)
-                    <tr>
-                        <td class="table-td font-mono font-semibold text-teal-700">{{ $o->order_number }}</td>
-                        <td class="table-td font-semibold">{{ $o->patient?->full_name }}</td>
-                        <td class="table-td capitalize">{{ str_replace('_', ' ', $o->booking_source) }} &bull; <span class="uppercase font-bold">{{ $o->priority }}</span></td>
-                        <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $o->status) }}</td>
-                        <td class="table-td font-bold">₹{{ number_format((float) $o->grand_total, 2) }}</td>
-                        <td class="table-td text-right"><a href="{{ route('laboratory.orders.show', $o) }}" class="btn-secondary py-1 px-2.5 text-xs">Manage</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="table-td py-8 text-center text-slate-400">No laboratory bookings yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <form method="GET" class="p-4 border-b border-slate-100 flex flex-wrap gap-2 items-center">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search order # or patient..." class="form-input py-1.5 text-xs max-w-xs">
+            <select name="status" class="form-input py-1.5 text-xs max-w-[160px]">
+                <option value="">All Status</option>
+                @foreach(['ordered', 'sample_collected', 'processing', 'pending_approval', 'completed', 'cancelled'] as $st)
+                    <option value="{{ $st }}" @selected(request('status') === $st)>{{ ucwords(str_replace('_', ' ', $st)) }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="btn-secondary py-1.5 px-3 text-xs">Filter</button>
+        </form>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Order #</th><th class="table-th">Patient</th><th class="table-th">Source / Priority</th><th class="table-th">Status</th><th class="table-th">Total</th><th class="table-th text-right">Open</th></tr></thead>
+                <tbody>
+                    @forelse($orders as $o)
+                        <tr>
+                            <td class="table-td font-mono font-semibold text-teal-700">{{ $o->order_number }}</td>
+                            <td class="table-td font-semibold">{{ $o->patient?->full_name }}</td>
+                            <td class="table-td capitalize">{{ str_replace('_', ' ', $o->booking_source) }} &bull; <span class="uppercase font-bold">{{ $o->priority }}</span></td>
+                            <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $o->status) }}</td>
+                            <td class="table-td font-bold">₹{{ number_format((float) $o->grand_total, 2) }}</td>
+                            <td class="table-td text-right"><a href="{{ route('laboratory.orders.show', $o) }}" class="btn-secondary py-1 px-2.5 text-xs">Manage</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="table-td py-8 text-center text-slate-400">No laboratory bookings yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         <div class="px-4 py-3 border-t border-slate-100">{{ $orders->links() }}</div>
     </div>
 </div>

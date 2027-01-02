@@ -27,35 +27,41 @@
                 <a href="{{ route('clinic.queue.display') }}" target="_blank" class="btn-secondary py-1.5 px-3 text-xs">Token Screen</a>
             </form>
         </div>
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Token / Slot</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Status</th><th class="table-th text-right">Actions</th></tr></thead>
-            <tbody>
-                @forelse($appointments as $a)
-                    <tr>
-                        <td class="table-td font-mono"><strong>#{{ $a->token_number }}</strong> &bull; {{ substr($a->slot_start, 0, 5) }}–{{ substr($a->slot_end, 0, 5) }}</td>
-                        <td class="table-td font-semibold"><a href="{{ route('clinic.patients.show', $a->patient) }}" class="hover:text-teal-700">{{ $a->patient?->full_name }}</a></td>
-                        <td class="table-td">Dr. {{ $a->doctor?->name }}</td>
-                        <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $a->status) }}</td>
-                        <td class="table-td text-right whitespace-nowrap space-x-1">
-                            @if($a->status === 'scheduled' || $a->status === 'confirmed')
-                                <form method="POST" action="{{ route('clinic.appointments.status', $a) }}" class="inline">
-                                    @csrf<input type="hidden" name="status" value="checked_in">
-                                    <button type="submit" class="btn-sky py-1 px-2.5 text-xs">Check In</button>
-                                </form>
-                            @endif
-                            @if(!in_array($a->status, ['completed', 'cancelled'], true))
-                                <form method="POST" action="{{ route('clinic.appointments.consult', $a) }}" class="inline">
-                                    @csrf
-                                    <button type="submit" class="btn-primary py-1 px-2.5 text-xs">Consult</button>
-                                </form>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="table-td py-8 text-center text-slate-400">No appointments booked for this date.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Token / Slot</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Status</th><th class="table-th text-right">Actions</th></tr></thead>
+                <tbody>
+                    @forelse($appointments as $a)
+                        <tr>
+                            <td class="table-td font-mono"><strong>#{{ $a->token_number }}</strong> &bull; {{ substr($a->slot_start, 0, 5) }}–{{ substr($a->slot_end, 0, 5) }}</td>
+                            <td class="table-td font-semibold"><a href="{{ route('clinic.patients.show', $a->patient) }}" class="hover:text-teal-700">{{ $a->patient?->full_name }}</a></td>
+                            <td class="table-td">Dr. {{ $a->doctor?->name }}</td>
+                            <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $a->status) }}</td>
+                            <td class="table-td text-right whitespace-nowrap space-x-1">
+                                @if($a->status === 'scheduled' || $a->status === 'confirmed')
+                                    <form method="POST" action="{{ route('clinic.appointments.status', $a) }}" class="inline">
+                                        @csrf<input type="hidden" name="status" value="checked_in">
+                                        <button type="submit" class="btn-sky py-1 px-2.5 text-xs">Check In</button>
+                                    </form>
+                                @endif
+                                @if(!in_array($a->status, ['completed', 'cancelled'], true))
+                                    <form method="POST" action="{{ route('clinic.appointments.consult', $a) }}" class="inline">
+                                        @csrf
+                                        <button type="submit" class="btn-primary py-1 px-2.5 text-xs">Consult</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('clinic.appointments.status', $a) }}" class="inline" onsubmit="return confirm('Cancel this appointment?');">
+                                        @csrf<input type="hidden" name="status" value="cancelled">
+                                        <button type="submit" class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100">Cancel</button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="table-td py-8 text-center text-slate-400">No appointments booked for this date.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

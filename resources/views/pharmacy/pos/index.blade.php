@@ -13,11 +13,11 @@
 })" @keydown.window="handleShortcut($event)" class="grid lg:grid-cols-12 gap-5 items-start">
 
     <!-- Left: Search + Cart (8 cols) -->
-    <div class="lg:col-span-8 space-y-4">
+    <div class="lg:col-span-8 min-w-0 space-y-4">
         <!-- Keyboard-First Search & Barcode Input -->
         <div class="card-surface p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="font-semibold text-slate-700">Shortcuts:</span>
                     <kbd class="rounded bg-slate-100 px-1.5 py-0.5 font-mono border border-slate-200">F2</kbd> Search/Scan
                     <kbd class="rounded bg-slate-100 px-1.5 py-0.5 font-mono border border-slate-200">F4</kbd> Customer
@@ -125,7 +125,7 @@
     </div>
 
     <!-- Right: Customer, Rx, Summary & Payment (4 cols) -->
-    <div class="lg:col-span-4 space-y-4">
+    <div class="lg:col-span-4 min-w-0 space-y-4">
         <div class="card-surface p-5 space-y-4">
             <div x-show="errorMessage" x-cloak class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-medium text-rose-700" x-text="errorMessage"></div>
 

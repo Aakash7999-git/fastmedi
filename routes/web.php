@@ -51,6 +51,7 @@ Route::get('/verify-report/{token}', [\App\Modules\Laboratory\Controllers\Labora
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login');
+    Route::post('/login/quick', [LoginController::class, 'quickLogin'])->middleware('throttle:login')->name('login.quick');
 
     Route::get('/mfa/challenge', [LoginController::class, 'showMfaChallenge'])->name('mfa.challenge');
     Route::post('/mfa/challenge', [LoginController::class, 'verifyMfaChallenge'])->middleware('throttle:otp')->name('mfa.verify');
@@ -254,6 +255,8 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:pharmacy_inventory.view')->name('batches.index');
             Route::post('/batches', [InventoryBatchController::class, 'storeBatch'])
                 ->middleware('permission:pharmacy_inventory.create')->name('batches.store');
+            Route::post('/batches/{batch}/status', [InventoryBatchController::class, 'updateBatchStatus'])
+                ->middleware('permission:pharmacy_inventory.edit')->name('batches.status');
             Route::get('/expiry', [InventoryBatchController::class, 'expiry'])
                 ->middleware('permission:pharmacy_inventory.view')->name('expiry.index');
             Route::get('/transfers', [InventoryBatchController::class, 'transfers'])
@@ -272,6 +275,10 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:pharmacy_suppliers.create')->name('suppliers.store');
             Route::get('/suppliers/{supplier}', [PurchaseSupplierController::class, 'showSupplier'])
                 ->middleware('permission:pharmacy_suppliers.view')->name('suppliers.show');
+            Route::put('/suppliers/{supplier}', [PurchaseSupplierController::class, 'updateSupplier'])
+                ->middleware('permission:pharmacy_suppliers.edit')->name('suppliers.update');
+            Route::delete('/suppliers/{supplier}', [PurchaseSupplierController::class, 'destroySupplier'])
+                ->middleware('permission:pharmacy_suppliers.delete')->name('suppliers.destroy');
             Route::post('/suppliers/{supplier}/pay', [PurchaseSupplierController::class, 'paySupplier'])
                 ->middleware('permission:pharmacy_suppliers.edit')->name('suppliers.pay');
 
@@ -310,6 +317,10 @@ Route::middleware('auth')->group(function () {
                 ->middleware('permission:pharmacy_customers.create')->name('customers.store');
             Route::get('/customers/{customer}', [PosSalesController::class, 'showCustomer'])
                 ->middleware('permission:pharmacy_customers.view')->name('customers.show');
+            Route::put('/customers/{customer}', [PosSalesController::class, 'updateCustomer'])
+                ->middleware('permission:pharmacy_customers.edit')->name('customers.update');
+            Route::delete('/customers/{customer}', [PosSalesController::class, 'destroyCustomer'])
+                ->middleware('permission:pharmacy_customers.delete')->name('customers.destroy');
             Route::post('/customers/{customer}/collect', [PosSalesController::class, 'collectCustomerPayment'])
                 ->middleware('permission:pharmacy_customers.edit')->name('customers.collect');
 

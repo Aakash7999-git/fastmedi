@@ -12,13 +12,17 @@ Route::prefix('clinic')->name('clinic.')->middleware('business.type:clinic,hospi
     // Doctors & Schedules
     Route::get('/doctors', [ClinicController::class, 'doctors'])->middleware('permission:clinic_doctors.view')->name('doctors.index');
     Route::post('/doctors', [ClinicController::class, 'storeDoctor'])->middleware('permission:clinic_doctors.create')->name('doctors.store');
+    Route::put('/doctors/{doctor}', [ClinicController::class, 'updateDoctor'])->middleware('permission:clinic_doctors.edit')->name('doctors.update');
     Route::post('/doctors/{doctor}/schedules', [ClinicController::class, 'storeSchedule'])->middleware('permission:clinic_doctors.edit')->name('doctors.schedules.store');
+    Route::delete('/doctors/{doctor}/schedules/{schedule}', [ClinicController::class, 'destroySchedule'])->middleware('permission:clinic_doctors.edit')->name('doctors.schedules.destroy');
     Route::post('/doctors/{doctor}/leaves', [ClinicController::class, 'storeLeave'])->middleware('permission:clinic_doctors.edit')->name('doctors.leaves.store');
+    Route::delete('/doctors/{doctor}/leaves/{leave}', [ClinicController::class, 'destroyLeave'])->middleware('permission:clinic_doctors.edit')->name('doctors.leaves.destroy');
 
     // Patients & EMR
     Route::get('/patients', [PatientClinicalController::class, 'patients'])->middleware('permission:clinic_patients.view')->name('patients.index');
     Route::post('/patients', [PatientClinicalController::class, 'storePatient'])->middleware('permission:clinic_patients.create')->name('patients.store');
     Route::get('/patients/{patient}', [PatientClinicalController::class, 'showPatient'])->middleware('permission:clinic_patients.view')->name('patients.show');
+    Route::put('/patients/{patient}', [PatientClinicalController::class, 'updatePatient'])->middleware('permission:clinic_patients.edit')->name('patients.update');
     Route::post('/patients/{patient}/allergies', [PatientClinicalController::class, 'addAllergy'])->middleware('permission:clinic_emr.create')->name('patients.allergies.store');
     Route::post('/patients/{patient}/histories', [PatientClinicalController::class, 'addHistory'])->middleware('permission:clinic_emr.create')->name('patients.histories.store');
     Route::post('/patients/{patient}/vitals', [PatientClinicalController::class, 'recordVitals'])->middleware('permission:clinic_emr.create')->name('patients.vitals.store');

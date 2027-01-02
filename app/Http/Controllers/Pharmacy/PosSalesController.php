@@ -19,6 +19,7 @@ use App\Services\Tenant\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -214,9 +215,20 @@ class PosSalesController extends Controller
         return back()->with('status', "Sales return {$ret->return_number} & credit note {$ret->credit_note_number} issued.");
     }
 
-    public function customers(): View
+    public function customers(Request $request): View
     {
-        $customers = Customer::withCount('sales')->orderBy('name')->paginate(20);
+        $query = Customer::withCount('sales');
+
+        if ($search = trim((string) $request->query('search'))) {
+            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
+                ->orWhere('mobile', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%"));
+        }
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->query('status') === 'active');
+        }
+
+        $customers = $query->orderBy('name')->paginate(20)->withQueryString();
 
         return view('pharmacy.customers.index', compact('customers'));
     }
@@ -249,6 +261,36 @@ class PosSalesController extends Controller
         return view('pharmacy.customers.show', compact('customer'));
     }
 
+    public function updateCustomer(Request $request, Customer $customer): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'mobile' => ['nullable', 'string', 'max:25'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'credit_limit' => ['nullable', 'numeric', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $data['credit_limit'] = (float) ($data['credit_limit'] ?? 0);
+        $data['is_active'] = $request->boolean('is_active');
+        $customer->update($data);
+
+        return back()->with('status', "Customer '{$customer->name}' updated.");
+    }
+
+    public function destroyCustomer(Customer $customer): RedirectResponse
+    {
+        if ($customer->sales()->exists() || $customer->payments()->exists()) {
+            return back()->with('error', 'Cannot delete customer with existing invoices or payments. Mark them inactive instead.');
+        }
+
+        $name = $customer->name;
+        $customer->delete();
+
+        return redirect()->route('pharmacy.customers.index')->with('status', "Customer '{$name}' deleted.");
+    }
+
     public function collectCustomerPayment(Request $request, Customer $customer): RedirectResponse
     {
         $tenant = $this->tenantContext->get();
@@ -259,26 +301,29 @@ class PosSalesController extends Controller
             'reference_number' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $sale = ! empty($data['sale_id']) ? Sale::findOrFail($data['sale_id']) : null;
         $amt = round((float) $data['amount'], 2);
 
-        if ($sale) {
-            SalePayment::create([
-                'tenant_id' => $tenant->id,
-                'sale_id' => $sale->id,
-                'customer_id' => $customer->id,
-                'payment_method' => $data['payment_method'],
-                'amount' => $amt,
-                'reference_number' => $data['reference_number'] ?? null,
-                'paid_at' => now(),
-                'received_by' => $request->user()->id,
-            ]);
-            $newPaid = round((float) $sale->paid_amount + $amt, 2);
-            $newDue = max(0, round((float) $sale->grand_total - $newPaid, 2));
-            $sale->update(['paid_amount' => $newPaid, 'due_amount' => $newDue, 'payment_status' => $newDue <= 0.01 ? 'paid' : 'partial']);
-        }
+        DB::transaction(function () use ($tenant, $customer, $data, $amt, $request) {
+            $sale = ! empty($data['sale_id']) ? Sale::findOrFail($data['sale_id']) : null;
 
-        $customer->update(['current_balance' => max(0, round((float) $customer->current_balance - $amt, 2))]);
+            if ($sale) {
+                SalePayment::create([
+                    'tenant_id' => $tenant->id,
+                    'sale_id' => $sale->id,
+                    'customer_id' => $customer->id,
+                    'payment_method' => $data['payment_method'],
+                    'amount' => $amt,
+                    'reference_number' => $data['reference_number'] ?? null,
+                    'paid_at' => now(),
+                    'received_by' => $request->user()->id,
+                ]);
+                $newPaid = round((float) $sale->paid_amount + $amt, 2);
+                $newDue = max(0, round((float) $sale->grand_total - $newPaid, 2));
+                $sale->update(['paid_amount' => $newPaid, 'due_amount' => $newDue, 'payment_status' => $newDue <= 0.01 ? 'paid' : 'partial']);
+            }
+
+            $customer->update(['current_balance' => max(0, round((float) $customer->current_balance - $amt, 2))]);
+        });
 
         return back()->with('status', "Collected ₹{$amt} from {$customer->name}.");
     }

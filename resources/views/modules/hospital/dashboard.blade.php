@@ -54,22 +54,24 @@
 
     <div class="card-surface overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Active IPD Admissions</h3></div>
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Admission #</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Ward / Bed</th><th class="table-th text-right">Manage</th></tr></thead>
-            <tbody>
-                @forelse($admissions as $adm)
-                    <tr>
-                        <td class="table-td font-mono font-semibold text-indigo-700">{{ $adm->admission_number }}</td>
-                        <td class="table-td font-semibold">{{ $adm->patient?->full_name }}</td>
-                        <td class="table-td">Dr. {{ $adm->doctor?->name }}</td>
-                        <td class="table-td">{{ $adm->ward?->name }} &bull; <span class="font-mono font-bold">{{ $adm->bed?->bed_number }}</span></td>
-                        <td class="table-td text-right"><a href="{{ route('hospital.admissions.show', $adm) }}" class="btn-secondary py-1 px-2.5 text-xs">Open Chart</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No active admissions.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Admission #</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Ward / Bed</th><th class="table-th text-right">Manage</th></tr></thead>
+                <tbody>
+                    @forelse($admissions as $adm)
+                        <tr>
+                            <td class="table-td font-mono font-semibold text-indigo-700">{{ $adm->admission_number }}</td>
+                            <td class="table-td font-semibold">{{ $adm->patient?->full_name }}</td>
+                            <td class="table-td">Dr. {{ $adm->doctor?->name }}</td>
+                            <td class="table-td">{{ $adm->ward?->name }} &bull; <span class="font-mono font-bold">{{ $adm->bed?->bed_number }}</span></td>
+                            <td class="table-td text-right"><a href="{{ route('hospital.admissions.show', $adm) }}" class="btn-secondary py-1 px-2.5 text-xs">Open Chart</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No active admissions.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

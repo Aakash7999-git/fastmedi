@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
     Route::get('/health', [ApiController::class, 'health']);
-    Route::post('/auth/login', [ApiController::class, 'login']);
+    Route::post('/auth/login', [ApiController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [ApiController::class, 'me']);

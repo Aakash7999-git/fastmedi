@@ -38,33 +38,35 @@
     </form>
 
     <div class="card-surface overflow-hidden">
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Purchase #</th><th class="table-th">Supplier / Inv</th><th class="table-th">Date</th><th class="table-th">Grand Total</th><th class="table-th">Due</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
-            <tbody>
-                @forelse($purchases as $p)
-                    <tr>
-                        <td class="table-td font-mono font-semibold">{{ $p->purchase_number }}</td>
-                        <td class="table-td">{{ $p->supplier?->name }}<div class="text-[10px] font-mono text-slate-400">Inv: {{ $p->supplier_invoice_number }}</div></td>
-                        <td class="table-td">{{ $p->invoice_date->format('d M Y') }}</td>
-                        <td class="table-td font-bold">₹{{ number_format((float) $p->grand_total, 2) }}</td>
-                        <td class="table-td {{ (float) $p->due_amount > 0 ? 'text-rose-600 font-semibold' : '' }}">₹{{ number_format((float) $p->due_amount, 2) }}</td>
-                        <td class="table-td uppercase font-semibold">{{ $p->status }}</td>
-                        <td class="table-td text-right">
-                            @if($p->status === 'draft')
-                                <form method="POST" action="{{ route('pharmacy.purchases.confirm', $p) }}">
-                                    @csrf
-                                    <button type="submit" class="btn-primary py-1 px-2.5 text-xs">Confirm &amp; Stock In</button>
-                                </form>
-                            @else
-                                <span class="text-emerald-600 font-semibold">Confirmed</span>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="7" class="table-td py-8 text-center text-slate-400">No purchase invoices recorded yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Purchase #</th><th class="table-th">Supplier / Inv</th><th class="table-th">Date</th><th class="table-th">Grand Total</th><th class="table-th">Due</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
+                <tbody>
+                    @forelse($purchases as $p)
+                        <tr>
+                            <td class="table-td font-mono font-semibold">{{ $p->purchase_number }}</td>
+                            <td class="table-td">{{ $p->supplier?->name }}<div class="text-[10px] font-mono text-slate-400">Inv: {{ $p->supplier_invoice_number }}</div></td>
+                            <td class="table-td">{{ $p->invoice_date->format('d M Y') }}</td>
+                            <td class="table-td font-bold">₹{{ number_format((float) $p->grand_total, 2) }}</td>
+                            <td class="table-td {{ (float) $p->due_amount > 0 ? 'text-rose-600 font-semibold' : '' }}">₹{{ number_format((float) $p->due_amount, 2) }}</td>
+                            <td class="table-td uppercase font-semibold">{{ $p->status }}</td>
+                            <td class="table-td text-right">
+                                @if($p->status === 'draft')
+                                    <form method="POST" action="{{ route('pharmacy.purchases.confirm', $p) }}">
+                                        @csrf
+                                        <button type="submit" class="btn-primary py-1 px-2.5 text-xs">Confirm &amp; Stock In</button>
+                                    </form>
+                                @else
+                                    <span class="text-emerald-600 font-semibold">Confirmed</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="table-td py-8 text-center text-slate-400">No purchase invoices recorded yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         <div class="px-4 py-3 border-t border-slate-100">{{ $purchases->links() }}</div>
     </div>
 </div>

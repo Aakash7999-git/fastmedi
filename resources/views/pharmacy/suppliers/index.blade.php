@@ -20,7 +20,20 @@
     </form>
 
     <div class="card-surface overflow-hidden">
-        <table class="w-full text-xs">
+        <form method="GET" class="p-4 border-b border-slate-100 flex flex-wrap gap-2 items-center">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search name, company, mobile, GSTIN, city..." class="form-input py-1.5 text-xs max-w-xs">
+            <select name="status" class="form-input py-1.5 text-xs max-w-[140px]">
+                <option value="">All Status</option>
+                <option value="active" @selected(request('status') === 'active')>Active</option>
+                <option value="inactive" @selected(request('status') === 'inactive')>Inactive</option>
+            </select>
+            <button type="submit" class="btn-secondary py-1.5 px-3 text-xs">Filter</button>
+            @if(request()->hasAny(['search', 'status']))
+                <a href="{{ route('pharmacy.suppliers.index') }}" class="text-xs text-slate-500 hover:text-slate-700">Reset</a>
+            @endif
+        </form>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
             <thead><tr><th class="table-th">Supplier</th><th class="table-th">Contact</th><th class="table-th">GSTIN / DL</th><th class="table-th">Purchases</th><th class="table-th">Payable Balance</th><th class="table-th text-right">Ledger</th></tr></thead>
             <tbody>
                 @forelse($suppliers as $s)
@@ -36,7 +49,8 @@
                     <tr><td colspan="6" class="table-td py-8 text-center text-slate-400">No suppliers added yet.</td></tr>
                 @endforelse
             </tbody>
-        </table>
+            </table>
+        </div>
         <div class="px-4 py-3 border-t border-slate-100">{{ $suppliers->links() }}</div>
     </div>
 </div>

@@ -54,26 +54,28 @@
 
     <div class="card-surface overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Your Online Medicine Orders</h3></div>
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Order #</th><th class="table-th">Pharmacy</th><th class="table-th">Total</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
-            <tbody>
-                @forelse($orders as $o)
-                    <tr>
-                        <td class="table-td font-mono font-bold">{{ $o->order_number }}</td>
-                        <td class="table-td">{{ $o->pharmacy?->name }}</td>
-                        <td class="table-td font-bold">₹{{ number_format((float) $o->grand_total, 2) }}</td>
-                        <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $o->status) }}</td>
-                        <td class="table-td text-right">
-                            @if(in_array($o->status, ['order_placed', 'awaiting_verification'], true))
-                                <form method="POST" action="{{ route('patient.orders.cancel', $o) }}">@csrf<button type="submit" class="btn-danger py-1 px-2.5 text-xs">Cancel</button></form>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No medicine orders yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Order #</th><th class="table-th">Pharmacy</th><th class="table-th">Total</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
+                <tbody>
+                    @forelse($orders as $o)
+                        <tr>
+                            <td class="table-td font-mono font-bold">{{ $o->order_number }}</td>
+                            <td class="table-td">{{ $o->pharmacy?->name }}</td>
+                            <td class="table-td font-bold">₹{{ number_format((float) $o->grand_total, 2) }}</td>
+                            <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $o->status) }}</td>
+                            <td class="table-td text-right">
+                                @if(in_array($o->status, ['order_placed', 'awaiting_verification'], true))
+                                    <form method="POST" action="{{ route('patient.orders.cancel', $o) }}">@csrf<button type="submit" class="btn-danger py-1 px-2.5 text-xs">Cancel</button></form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No medicine orders yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

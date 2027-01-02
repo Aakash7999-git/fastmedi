@@ -74,6 +74,28 @@ class ClinicController extends Controller
         return back()->with('status', "Dr. {$data['name']} registered successfully.");
     }
 
+    public function updateDoctor(Request $request, Doctor $doctor): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'branch_id' => ['required', 'integer', 'exists:branches,id'],
+            'department_id' => ['nullable', 'integer', 'exists:departments,id'],
+            'qualifications' => ['required', 'string', 'max:200'],
+            'specialization' => ['required', 'string', 'max:150'],
+            'registration_number' => ['required', 'string', 'max:100'],
+            'consultation_fee' => ['required', 'numeric', 'min:0'],
+            'follow_up_fee' => ['nullable', 'numeric', 'min:0'],
+            'slot_duration_minutes' => ['required', 'integer', 'min:5', 'max:120'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $data['follow_up_fee'] = (float) ($data['follow_up_fee'] ?? 0);
+        $data['is_active'] = $request->boolean('is_active');
+        $doctor->update($data);
+
+        return back()->with('status', "Doctor '{$doctor->name}' updated.");
+    }
+
     public function storeSchedule(Request $request, Doctor $doctor): RedirectResponse
     {
         $tenant = $this->tenantContext->get();
@@ -99,6 +121,14 @@ class ClinicController extends Controller
         return back()->with('status', "Schedule added for Dr. {$doctor->name}.");
     }
 
+    public function destroySchedule(Doctor $doctor, DoctorSchedule $schedule): RedirectResponse
+    {
+        abort_unless((int) $schedule->doctor_id === $doctor->id, 404);
+        $schedule->delete();
+
+        return back()->with('status', 'Schedule slot removed.');
+    }
+
     public function storeLeave(Request $request, Doctor $doctor): RedirectResponse
     {
         $tenant = $this->tenantContext->get();
@@ -111,6 +141,14 @@ class ClinicController extends Controller
         DoctorLeave::create(array_merge($data, ['tenant_id' => $tenant->id, 'doctor_id' => $doctor->id]));
 
         return back()->with('status', "Leave recorded for Dr. {$doctor->name}.");
+    }
+
+    public function destroyLeave(Doctor $doctor, DoctorLeave $leave): RedirectResponse
+    {
+        abort_unless((int) $leave->doctor_id === $doctor->id, 404);
+        $leave->delete();
+
+        return back()->with('status', 'Leave record removed.');
     }
 
     public function settings(): View

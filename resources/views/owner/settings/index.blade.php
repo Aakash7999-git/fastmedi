@@ -122,34 +122,36 @@
         </form>
 
         <div class="card-surface overflow-hidden">
-            <table class="w-full">
-                <thead>
-                    <tr>
-                        <th class="table-th">Document</th>
-                        <th class="table-th">File</th>
-                        <th class="table-th">Status</th>
-                        <th class="table-th text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($documents as $doc)
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
                         <tr>
-                            <td class="table-td text-xs font-semibold">{{ $doc->document_label }} <div class="text-[11px] font-normal text-slate-400">{{ $doc->document_number }}</div></td>
-                            <td class="table-td text-xs">{{ $doc->original_name }} ({{ $doc->humanFileSize() }})</td>
-                            <td class="table-td"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $doc->status->badgeClasses() }}">{{ $doc->status->label() }}</span></td>
-                            <td class="table-td text-right space-x-1 whitespace-nowrap">
-                                <a href="{{ route('owner.settings.documents.download', $doc) }}" class="btn-secondary py-1 px-2.5 text-xs">Download</a>
-                                <form method="POST" action="{{ route('owner.settings.documents.delete', $doc) }}" class="inline">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="btn-danger py-1 px-2.5 text-xs">Delete</button>
-                                </form>
-                            </td>
+                            <th class="table-th">Document</th>
+                            <th class="table-th">File</th>
+                            <th class="table-th">Status</th>
+                            <th class="table-th text-right">Actions</th>
                         </tr>
-                    @empty
-                        <tr><td colspan="4" class="table-td py-8 text-center text-slate-400">No documents uploaded yet.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @forelse($documents as $doc)
+                            <tr>
+                                <td class="table-td text-xs font-semibold">{{ $doc->document_label }} <div class="text-[11px] font-normal text-slate-400">{{ $doc->document_number }}</div></td>
+                                <td class="table-td text-xs">{{ $doc->original_name }} ({{ $doc->humanFileSize() }})</td>
+                                <td class="table-td"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $doc->status->badgeClasses() }}">{{ $doc->status->label() }}</span></td>
+                                <td class="table-td text-right space-x-1 whitespace-nowrap">
+                                    <a href="{{ route('owner.settings.documents.download', $doc) }}" class="btn-secondary py-1 px-2.5 text-xs">Download</a>
+                                    <form method="POST" action="{{ route('owner.settings.documents.delete', $doc) }}" class="inline">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn-danger py-1 px-2.5 text-xs">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="table-td py-8 text-center text-slate-400">No documents uploaded yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

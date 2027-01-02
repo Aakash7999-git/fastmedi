@@ -2,6 +2,7 @@
 
 namespace App\Modules\PatientPortal\Controllers;
 
+use App\Enums\TenantStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Pharmacy\Medicine;
 use App\Models\Role;
@@ -104,7 +105,11 @@ class PatientPortalController extends Controller
     {
         $patientIds = $this->portal->authorizedPatientIds($request->user());
         $appointments = empty($patientIds) ? collect() : Appointment::withoutGlobalScopes()
-            ->with(['doctor', 'tenant', 'branch'])
+            ->with([
+                'doctor' => fn ($q) => $q->withoutGlobalScopes(),
+                'tenant',
+                'branch' => fn ($q) => $q->withoutGlobalScopes(),
+            ])
             ->whereIn('patient_id', $patientIds)
             ->latest('appointment_date')->get();
 
@@ -123,7 +128,10 @@ class PatientPortalController extends Controller
             'chief_complaint' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $doctor = Doctor::withoutGlobalScopes()->findOrFail($data['doctor_id']);
+        $doctor = Doctor::withoutGlobalScopes()
+            ->where('is_active', true)
+            ->whereHas('tenant', fn ($t) => $t->where('status', TenantStatus::ACTIVE->value))
+            ->findOrFail($data['doctor_id']);
 
         // Ensure a linked PatientProfile + clinical Patient exist inside that clinic tenant for this user
         $profile = \App\Models\PatientProfile::withoutGlobalScopes()->firstOrCreate(
@@ -179,7 +187,11 @@ class PatientPortalController extends Controller
     {
         $patientIds = $this->portal->authorizedPatientIds($request->user());
         $prescriptions = empty($patientIds) ? collect() : Prescription::withoutGlobalScopes()
-            ->with(['doctor', 'items', 'tenant'])
+            ->with([
+                'doctor' => fn ($q) => $q->withoutGlobalScopes(),
+                'items',
+                'tenant',
+            ])
             ->whereIn('patient_id', $patientIds)
             ->where('status', 'finalized')
             ->latest('prescription_date')->get();
@@ -191,18 +203,29 @@ class PatientPortalController extends Controller
     {
         $patientIds = $this->portal->authorizedPatientIds($request->user());
         $orders = empty($patientIds) ? collect() : LaboratoryOrder::withoutGlobalScopes()
-            ->with(['samples', 'items', 'tenant', 'report'])
+            ->with([
+                'samples' => fn ($q) => $q->withoutGlobalScopes(),
+                'items',
+                'tenant',
+                'report' => fn ($q) => $q->withoutGlobalScopes(),
+            ])
             ->whereIn('patient_id', $patientIds)
             ->latest('order_date')->get();
 
         $releasedReports = empty($patientIds) ? collect() : LaboratoryReport::withoutGlobalScopes()
-            ->with(['order.results', 'approver', 'tenant'])
+            ->with([
+                'order' => fn ($q) => $q->withoutGlobalScopes()->with('results'),
+                'approver',
+                'tenant',
+            ])
             ->whereIn('patient_id', $patientIds)
             ->where('status', 'released')
             ->latest('released_at')->get();
 
         $availableTests = LaboratoryTest::withoutGlobalScopes()->with('tenant')
-            ->where('is_active', true)->orderBy('name')->take(25)->get();
+            ->where('is_active', true)
+            ->whereHas('tenant', fn ($t) => $t->where('status', TenantStatus::ACTIVE->value))
+            ->orderBy('name')->take(25)->get();
 
         return view('patient.reports', compact('orders', 'releasedReports', 'availableTests'));
     }

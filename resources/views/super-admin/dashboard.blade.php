@@ -13,7 +13,7 @@
     </div>
 
     <!-- Vertical Counts -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <x-stat-card label="Medical Stores" :value="$stats['medicalStores']" icon="pill" tone="teal" />
         <x-stat-card label="Clinics" :value="$stats['clinics']" icon="heart" tone="sky" />
         <x-stat-card label="Hospitals" :value="$stats['hospitals']" icon="building" tone="indigo" />
@@ -22,21 +22,21 @@
 
     <!-- Charts -->
     <div class="grid lg:grid-cols-3 gap-5">
-        <div class="card-surface p-5 lg:col-span-2">
+        <div class="card-surface p-5 min-w-0 overflow-hidden lg:col-span-2">
             <div class="flex items-center justify-between mb-4">
-                <div>
+                <div class="min-w-0">
                     <h2 class="text-sm font-bold text-slate-900">Revenue &amp; Registration Trend (6 Months)</h2>
                     <p class="text-xs text-slate-500">Live figures from approved payments &amp; tenants table</p>
                 </div>
             </div>
-            <div class="h-64">
+            <div class="relative h-64 w-full min-w-0">
                 <canvas id="revenueChart"></canvas>
             </div>
         </div>
-        <div class="card-surface p-5">
+        <div class="card-surface p-5 min-w-0 overflow-hidden">
             <h2 class="text-sm font-bold text-slate-900 mb-1">Businesses by Vertical</h2>
             <p class="text-xs text-slate-500 mb-4">Active &amp; onboarding tenants</p>
-            <div class="h-64 flex items-center justify-center">
+            <div class="relative h-64 w-full min-w-0 flex items-center justify-center">
                 <canvas id="businessTypeChart"></canvas>
             </div>
         </div>
@@ -44,7 +44,7 @@
 
     <!-- Bottom Lists -->
     <div class="grid lg:grid-cols-12 gap-5">
-        <div class="card-surface overflow-hidden lg:col-span-7">
+        <div class="card-surface min-w-0 overflow-hidden lg:col-span-7">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                 <h2 class="text-sm font-bold text-slate-900">Recent Registrations</h2>
                 <a href="{{ route('super-admin.businesses.index') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-700">View all &rarr;</a>
@@ -82,7 +82,7 @@
             </div>
         </div>
 
-        <div class="card-surface p-5 lg:col-span-5">
+        <div class="card-surface p-5 min-w-0 lg:col-span-5">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-sm font-bold text-slate-900">Recent System Activity</h2>
                 <a href="{{ route('super-admin.audit-logs.index') }}" class="text-xs font-semibold text-teal-600 hover:text-teal-700">Audit logs &rarr;</a>

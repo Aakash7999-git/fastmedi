@@ -14,26 +14,28 @@
     </form>
 
     <div class="card-surface overflow-hidden">
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Ref / Token</th><th class="table-th">Doctor / Clinic</th><th class="table-th">Date &amp; Time</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
-            <tbody>
-                @forelse($appointments as $a)
-                    <tr>
-                        <td class="table-td font-mono font-semibold">{{ $a->appointment_number }}<div class="text-[10px] text-teal-700">Token #{{ $a->token_number }}</div></td>
-                        <td class="table-td font-semibold">Dr. {{ $a->doctor?->name }}<div class="text-[10px] text-slate-400">{{ $a->tenant?->name }}</div></td>
-                        <td class="table-td">{{ $a->appointment_date->format('d M Y') }} {{ substr($a->slot_start, 0, 5) }}</td>
-                        <td class="table-td uppercase font-bold">{{ str_replace('_', ' ', $a->status) }}</td>
-                        <td class="table-td text-right">
-                            @if(!in_array($a->status, ['cancelled', 'completed'], true))
-                                <form method="POST" action="{{ route('patient.appointments.cancel', $a->id) }}">@csrf<button type="submit" class="btn-danger py-1 px-2.5 text-xs">Cancel</button></form>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="table-td py-8 text-center text-slate-400">No appointments yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Ref / Token</th><th class="table-th">Doctor / Clinic</th><th class="table-th">Date &amp; Time</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
+                <tbody>
+                    @forelse($appointments as $a)
+                        <tr>
+                            <td class="table-td font-mono font-semibold">{{ $a->appointment_number }}<div class="text-[10px] text-teal-700">Token #{{ $a->token_number }}</div></td>
+                            <td class="table-td font-semibold">Dr. {{ $a->doctor?->name }}<div class="text-[10px] text-slate-400">{{ $a->tenant?->name }}</div></td>
+                            <td class="table-td">{{ $a->appointment_date->format('d M Y') }} {{ substr($a->slot_start, 0, 5) }}</td>
+                            <td class="table-td uppercase font-bold">{{ str_replace('_', ' ', $a->status) }}</td>
+                            <td class="table-td text-right">
+                                @if(!in_array($a->status, ['cancelled', 'completed'], true))
+                                    <form method="POST" action="{{ route('patient.appointments.cancel', $a->id) }}">@csrf<button type="submit" class="btn-danger py-1 px-2.5 text-xs">Cancel</button></form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="table-td py-8 text-center text-slate-400">No appointments yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

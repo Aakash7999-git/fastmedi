@@ -17,23 +17,34 @@
     </form>
 
     <div class="card-surface overflow-hidden">
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Admission #</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Ward / Bed</th><th class="table-th">Status</th><th class="table-th text-right">Chart</th></tr></thead>
-            <tbody>
-                @forelse($admissions as $adm)
-                    <tr>
-                        <td class="table-td font-mono font-semibold text-indigo-700">{{ $adm->admission_number }}</td>
-                        <td class="table-td font-semibold">{{ $adm->patient?->full_name }}</td>
-                        <td class="table-td">Dr. {{ $adm->doctor?->name }}</td>
-                        <td class="table-td">{{ $adm->ward?->name }} / <strong>{{ $adm->bed?->bed_number }}</strong></td>
-                        <td class="table-td uppercase font-semibold">{{ $adm->status }}</td>
-                        <td class="table-td text-right"><a href="{{ route('hospital.admissions.show', $adm) }}" class="btn-secondary py-1 px-2.5 text-xs">Open Chart</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="table-td py-8 text-center text-slate-400">No IPD admissions yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <form method="GET" class="p-4 border-b border-slate-100 flex flex-wrap gap-2 items-center">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search admission # or patient..." class="form-input py-1.5 text-xs max-w-xs">
+            <select name="status" class="form-input py-1.5 text-xs max-w-[150px]">
+                <option value="">All Status</option>
+                <option value="admitted" @selected(request('status') === 'admitted')>Admitted</option>
+                <option value="discharged" @selected(request('status') === 'discharged')>Discharged</option>
+            </select>
+            <button type="submit" class="btn-secondary py-1.5 px-3 text-xs">Filter</button>
+        </form>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Admission #</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Ward / Bed</th><th class="table-th">Status</th><th class="table-th text-right">Chart</th></tr></thead>
+                <tbody>
+                    @forelse($admissions as $adm)
+                        <tr>
+                            <td class="table-td font-mono font-semibold text-indigo-700">{{ $adm->admission_number }}</td>
+                            <td class="table-td font-semibold">{{ $adm->patient?->full_name }}</td>
+                            <td class="table-td">Dr. {{ $adm->doctor?->name }}</td>
+                            <td class="table-td">{{ $adm->ward?->name }} / <strong>{{ $adm->bed?->bed_number }}</strong></td>
+                            <td class="table-td uppercase font-semibold">{{ $adm->status }}</td>
+                            <td class="table-td text-right"><a href="{{ route('hospital.admissions.show', $adm) }}" class="btn-secondary py-1 px-2.5 text-xs">Open Chart</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="table-td py-8 text-center text-slate-400">No IPD admissions yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         <div class="px-4 py-3 border-t border-slate-100">{{ $admissions->links() }}</div>
     </div>
 </div>

@@ -57,27 +57,29 @@
             <h3 class="text-sm font-bold text-slate-900">Upcoming Appointments</h3>
             <a href="{{ route('clinic.appointments.index') }}" class="text-xs font-semibold text-teal-600">View schedule &rarr;</a>
         </div>
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Token / Slot</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
-            <tbody>
-                @forelse($upcomingAppointments as $a)
-                    <tr>
-                        <td class="table-td font-mono">#{{ $a->token_number }} &bull; {{ $a->appointment_date->format('d M') }} {{ substr($a->slot_start, 0, 5) }}</td>
-                        <td class="table-td font-semibold"><a href="{{ route('clinic.patients.show', $a->patient) }}" class="text-slate-900 hover:text-teal-700">{{ $a->patient?->full_name }}</a></td>
-                        <td class="table-td">Dr. {{ $a->doctor?->name }}</td>
-                        <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $a->status) }}</td>
-                        <td class="table-td text-right">
-                            <form method="POST" action="{{ route('clinic.appointments.consult', $a) }}">
-                                @csrf
-                                <button type="submit" class="btn-primary py-1 px-2.5 text-xs">Start Consult</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No upcoming appointments.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Token / Slot</th><th class="table-th">Patient</th><th class="table-th">Doctor</th><th class="table-th">Status</th><th class="table-th text-right">Action</th></tr></thead>
+                <tbody>
+                    @forelse($upcomingAppointments as $a)
+                        <tr>
+                            <td class="table-td font-mono">#{{ $a->token_number }} &bull; {{ $a->appointment_date->format('d M') }} {{ substr($a->slot_start, 0, 5) }}</td>
+                            <td class="table-td font-semibold"><a href="{{ route('clinic.patients.show', $a->patient) }}" class="text-slate-900 hover:text-teal-700">{{ $a->patient?->full_name }}</a></td>
+                            <td class="table-td">Dr. {{ $a->doctor?->name }}</td>
+                            <td class="table-td uppercase font-semibold">{{ str_replace('_', ' ', $a->status) }}</td>
+                            <td class="table-td text-right">
+                                <form method="POST" action="{{ route('clinic.appointments.consult', $a) }}">
+                                    @csrf
+                                    <button type="submit" class="btn-primary py-1 px-2.5 text-xs">Start Consult</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="table-td py-6 text-center text-slate-400">No upcoming appointments.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 @endsection

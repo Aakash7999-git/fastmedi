@@ -17,14 +17,14 @@
     @livewireStyles
 </head>
 <body class="bg-slate-50 text-slate-800" x-data="{ sidebarOpen: false }">
-    <div class="min-h-screen flex">
+    <div class="h-dvh flex overflow-hidden print:h-auto print:overflow-visible">
         <!-- Mobile backdrop -->
         <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
             class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs lg:hidden"></div>
 
         <!-- Sidebar -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-            class="no-print fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200/90 flex flex-col transition-transform duration-200 lg:translate-x-0 lg:static">
+            class="no-print fixed inset-y-0 left-0 z-50 w-72 h-dvh bg-white border-r border-slate-200/90 flex flex-col shrink-0 transition-transform duration-200 lg:translate-x-0 lg:static">
             <!-- Brand Header -->
             <div class="h-16 px-5 border-b border-slate-100 flex items-center gap-3 shrink-0">
                 @if($activeTenant && $activeTenant->logo_url && ! $inSuperAdmin)
@@ -51,7 +51,7 @@
             </div>
 
             <!-- Navigation -->
-            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
+            <nav class="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1 text-sm">
                 @if($inSuperAdmin)
                     <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Platform Overview</p>
                     <x-nav-link href="{{ route('super-admin.dashboard') }}" :active="request()->routeIs('super-admin.dashboard')" icon="dashboard">Dashboard</x-nav-link>
@@ -283,7 +283,7 @@
         </aside>
 
         <!-- Main Column -->
-        <div class="flex-1 flex flex-col min-w-0">
+        <div class="flex-1 flex flex-col min-w-0 h-dvh overflow-y-auto overflow-x-hidden print:h-auto print:overflow-visible">
             @if($isImpersonating && $activeTenant)
                 <div class="no-print bg-amber-500 text-white px-4 py-2 text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">

@@ -60,7 +60,7 @@
                     @forelse($upcomingAppointments as $a)
                         <div class="px-5 py-3 flex items-center justify-between gap-3">
                             <div>
-                                <p class="font-semibold text-slate-900">Dr. {{ $a->doctor?->name }} — {{ $a->tenant?->name }}</p>
+                                <p class="font-semibold text-slate-900">{{ $a->doctor?->name ? (str_starts_with($a->doctor->name, 'Dr.') ? $a->doctor->name : 'Dr. '.$a->doctor->name) : 'Doctor unassigned' }} — {{ $a->tenant?->name }}</p>
                                 <p class="text-slate-500">{{ $a->appointment_date->format('d M Y') }} at {{ substr($a->slot_start, 0, 5) }} &bull; Token #{{ $a->token_number }}</p>
                             </div>
                             <span class="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-700 uppercase">{{ str_replace('_', ' ', $a->status) }}</span>

@@ -20,6 +20,7 @@ use App\Models\Branch;
 use App\Services\Tenant\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class HospitalAndBillingController extends Controller
@@ -62,6 +63,32 @@ class HospitalAndBillingController extends Controller
         return back()->with('status', "Department '{$data['name']}' created.");
     }
 
+    public function updateDepartment(Request $request, Department $department): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'code' => ['required', 'string', 'max:30'],
+            'head_name' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:500'],
+        ]);
+        $data['code'] = strtoupper($data['code']);
+        $department->update($data);
+
+        return back()->with('status', "Department '{$department->name}' updated.");
+    }
+
+    public function destroyDepartment(Department $department): RedirectResponse
+    {
+        if ($department->doctors()->exists() || $department->wards()->exists()) {
+            return back()->with('error', 'Cannot delete department with assigned doctors or wards.');
+        }
+
+        $name = $department->name;
+        $department->delete();
+
+        return back()->with('status', "Department '{$name}' removed.");
+    }
+
     public function wards(): View
     {
         $wards = HospitalWard::with(['beds.activeAdmission.patient', 'department', 'branch'])->orderBy('name')->get();
@@ -84,34 +111,87 @@ class HospitalAndBillingController extends Controller
             'initial_beds' => ['nullable', 'integer', 'min:0', 'max:100'],
         ]);
 
-        $ward = HospitalWard::create([
-            'tenant_id' => $tenant->id,
-            'branch_id' => $data['branch_id'],
-            'department_id' => $data['department_id'] ?? null,
-            'name' => $data['name'],
-            'code' => strtoupper($data['code']),
-            'ward_type' => $data['ward_type'],
-            'daily_charge' => $data['daily_charge'],
-        ]);
-
-        $bedCount = (int) ($data['initial_beds'] ?? 0);
-        for ($i = 1; $i <= $bedCount; $i++) {
-            HospitalBed::create([
+        [$ward, $bedCount] = DB::transaction(function () use ($tenant, $data) {
+            $ward = HospitalWard::create([
                 'tenant_id' => $tenant->id,
-                'branch_id' => $ward->branch_id,
-                'ward_id' => $ward->id,
-                'bed_number' => $ward->code.'-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
-                'daily_charge' => $ward->daily_charge,
-                'status' => 'available',
+                'branch_id' => $data['branch_id'],
+                'department_id' => $data['department_id'] ?? null,
+                'name' => $data['name'],
+                'code' => strtoupper($data['code']),
+                'ward_type' => $data['ward_type'],
+                'daily_charge' => $data['daily_charge'],
             ]);
-        }
+
+            $bedCount = (int) ($data['initial_beds'] ?? 0);
+            for ($i = 1; $i <= $bedCount; $i++) {
+                HospitalBed::create([
+                    'tenant_id' => $tenant->id,
+                    'branch_id' => $ward->branch_id,
+                    'ward_id' => $ward->id,
+                    'bed_number' => $ward->code.'-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                    'daily_charge' => $ward->daily_charge,
+                    'status' => 'available',
+                ]);
+            }
+
+            return [$ward, $bedCount];
+        });
 
         return back()->with('status', "Ward '{$ward->name}' created with {$bedCount} bed(s).");
     }
 
-    public function admissions(): View
+    public function storeBed(Request $request, HospitalWard $ward): RedirectResponse
     {
-        $admissions = PatientAdmission::with(['patient', 'doctor', 'ward', 'bed'])->latest('admitted_at')->paginate(20);
+        $tenant = $this->tenantContext->get();
+        $data = $request->validate([
+            'bed_number' => ['required', 'string', 'max:30'],
+            'daily_charge' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $bedNumber = strtoupper(trim($data['bed_number']));
+        if (HospitalBed::where('ward_id', $ward->id)->where('bed_number', $bedNumber)->exists()) {
+            return back()->withErrors(['bed_number' => "Bed {$bedNumber} already exists in {$ward->name}."]);
+        }
+
+        HospitalBed::create([
+            'tenant_id' => $tenant->id,
+            'branch_id' => $ward->branch_id,
+            'ward_id' => $ward->id,
+            'bed_number' => $bedNumber,
+            'daily_charge' => $data['daily_charge'] ?? $ward->daily_charge,
+            'status' => 'available',
+        ]);
+
+        return back()->with('status', "Bed {$bedNumber} added to {$ward->name}.");
+    }
+
+    public function updateBedStatus(Request $request, HospitalBed $bed): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:available,maintenance'],
+        ]);
+
+        if ($bed->status === 'occupied') {
+            return back()->with('error', "Bed {$bed->bed_number} is currently occupied and cannot be changed directly.");
+        }
+
+        $bed->update(['status' => $data['status']]);
+
+        return back()->with('status', "Bed {$bed->bed_number} marked as {$data['status']}.");
+    }
+
+    public function admissions(Request $request): View
+    {
+        $query = PatientAdmission::with(['patient', 'doctor', 'ward', 'bed']);
+        if ($search = trim((string) $request->query('search'))) {
+            $query->where(fn ($q) => $q->where('admission_number', 'like', "%{$search}%")
+                ->orWhereHas('patient', fn ($p) => $p->where('full_name', 'like', "%{$search}%")));
+        }
+        if ($status = $request->query('status')) {
+            $query->where('status', $status);
+        }
+
+        $admissions = $query->latest('admitted_at')->paginate(20)->withQueryString();
         $patients = Patient::orderBy('full_name')->get();
         $doctors = Doctor::where('is_active', true)->orderBy('name')->get();
         $availableBeds = HospitalBed::with('ward')->where('status', 'available')->orderBy('bed_number')->get();

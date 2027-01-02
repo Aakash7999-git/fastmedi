@@ -25,8 +25,8 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminEmail = env('SEED_ADMIN_EMAIL', 'admin@fastmedi.local');
-        $adminPassword = env('SEED_ADMIN_PASSWORD', 'Admin@12345');
+        $adminEmail = env('SEED_ADMIN_EMAIL') ?: 'admin@fastmedi.local';
+        $adminPassword = env('SEED_ADMIN_PASSWORD') ?: 'Admin@12345';
 
         $superAdmin = User::firstOrCreate(
             ['email' => $adminEmail],

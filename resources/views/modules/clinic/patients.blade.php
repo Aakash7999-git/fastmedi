@@ -26,22 +26,24 @@
     </form>
 
     <div class="card-surface overflow-hidden">
-        <table class="w-full text-xs">
-            <thead><tr><th class="table-th">Patient / UHID</th><th class="table-th">Age / Gender</th><th class="table-th">Mobile</th><th class="table-th">Visits</th><th class="table-th text-right">Profile / EMR</th></tr></thead>
-            <tbody>
-                @forelse($patients as $p)
-                    <tr class="hover:bg-slate-50/70">
-                        <td class="table-td"><a href="{{ route('clinic.patients.show', $p) }}" class="font-semibold text-slate-900 hover:text-teal-700">{{ $p->full_name }}</a><div class="font-mono text-[10px] text-teal-700">{{ $p->patient_code }}</div></td>
-                        <td class="table-td">{{ $p->ageLabel() }} {{ $p->gender ? '• '.$p->gender : '' }}</td>
-                        <td class="table-td">{{ $p->mobile }}</td>
-                        <td class="table-td">{{ $p->appointments_count }} appt &bull; {{ $p->consultations_count }} consult</td>
-                        <td class="table-td text-right"><a href="{{ route('clinic.patients.show', $p) }}" class="btn-secondary py-1 px-2.5 text-xs">Open EMR</a></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="table-td py-8 text-center text-slate-400">No patients registered yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+                <thead><tr><th class="table-th">Patient / UHID</th><th class="table-th">Age / Gender</th><th class="table-th">Mobile</th><th class="table-th">Visits</th><th class="table-th text-right">Profile / EMR</th></tr></thead>
+                <tbody>
+                    @forelse($patients as $p)
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="table-td"><a href="{{ route('clinic.patients.show', $p) }}" class="font-semibold text-slate-900 hover:text-teal-700">{{ $p->full_name }}</a><div class="font-mono text-[10px] text-teal-700">{{ $p->patient_code }}</div></td>
+                            <td class="table-td">{{ $p->ageLabel() }} {{ $p->gender ? '• '.$p->gender : '' }}</td>
+                            <td class="table-td">{{ $p->mobile }}</td>
+                            <td class="table-td">{{ $p->appointments_count }} appt &bull; {{ $p->consultations_count }} consult</td>
+                            <td class="table-td text-right"><a href="{{ route('clinic.patients.show', $p) }}" class="btn-secondary py-1 px-2.5 text-xs">Open EMR</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="table-td py-8 text-center text-slate-400">No patients registered yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
         <div class="px-4 py-3 border-t border-slate-100">{{ $patients->links() }}</div>
     </div>
 </div>

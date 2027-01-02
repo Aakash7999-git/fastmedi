@@ -53,17 +53,19 @@
         @foreach(['asset' => 'Assets', 'liability' => 'Liabilities', 'equity' => 'Equity', 'income' => 'Income', 'expense' => 'Expenses'] as $type => $label)
             <div class="rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
                 <div class="px-5 py-3 border-b border-slate-100 bg-slate-50 font-bold text-sm text-slate-900">{{ $label }}</div>
-                <table class="min-w-full text-xs">
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach($accounts->get($type, collect()) as $acc)
-                            <tr>
-                                <td class="px-4 py-2.5 font-mono text-slate-500 w-20">{{ $acc->code }}</td>
-                                <td class="px-4 py-2.5 font-semibold text-slate-900">{{ $acc->name }} <span class="font-normal text-slate-400">&bull; {{ $acc->account_group }}</span></td>
-                                <td class="px-4 py-2.5 text-right uppercase text-slate-500">{{ $acc->normal_balance }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-xs">
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($accounts->get($type, collect()) as $acc)
+                                <tr>
+                                    <td class="px-4 py-2.5 font-mono text-slate-500 w-20">{{ $acc->code }}</td>
+                                    <td class="px-4 py-2.5 font-semibold text-slate-900">{{ $acc->name }} <span class="font-normal text-slate-400">&bull; {{ $acc->account_group }}</span></td>
+                                    <td class="px-4 py-2.5 text-right uppercase text-slate-500">{{ $acc->normal_balance }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endforeach
     </div>
