@@ -38,7 +38,11 @@ class RegisterBusinessRequest extends FormRequest
                 'mimes:'.implode(',', config('fastmedi.security.allowed_logo_mimes', ['jpg', 'jpeg', 'png', 'webp'])),
                 'max:2048',
             ],
-            'plan_id' => ['nullable', 'integer', 'exists:subscription_plans,id'],
+            'plan_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('subscription_plans', 'id')->where(fn ($q) => $q->where('is_active', true)->where('is_custom', false)),
+            ],
             'dpdp_consent' => ['accepted'],
             'license_details' => ['nullable', 'array'],
         ];

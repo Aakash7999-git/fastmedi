@@ -34,6 +34,9 @@ use Illuminate\Support\Facades\Route;
 
 // Public Landing & SEO Sitemap
 Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::post('/custom-plan-enquiry', [LandingController::class, 'submitCustomEnquiry'])
+    ->middleware('throttle:6,1')
+    ->name('custom-plan.enquiry');
 Route::get('/sitemap.xml', function () {
     $urls = [route('home'), route('login'), route('register'), route('patient.register')];
     $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';

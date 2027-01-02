@@ -27,7 +27,10 @@ class RegisterBusinessController extends Controller
     public function create(Request $request): View
     {
         $plans = SubscriptionPlan::where('is_active', true)->where('is_custom', false)->orderBy('sort_order')->get();
-        $selectedPlanId = $request->integer('plan') ?: $plans->firstWhere('code', 'starter')?->id;
+        $requestedPlanId = $request->integer('plan');
+        $selectedPlanId = $plans->contains('id', $requestedPlanId)
+            ? $requestedPlanId
+            : ($plans->firstWhere('code', 'starter')?->id ?? $plans->first()?->id);
 
         return view('auth.register', [
             'businessSchemas' => $this->requirements->allSchemas(),
